@@ -34,6 +34,8 @@ UPDATE_ENTRIES = (
     "uninstall.sh",
     "ware.py",
     "README.md",
+    "README.vi.md",
+    "README.zh-CN.md",
     "LICENSE",
     "requirements.txt",
     "pyproject.toml",
