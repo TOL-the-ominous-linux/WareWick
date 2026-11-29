@@ -1,0 +1,58 @@
+# Commands (Phase 1 + 2 + 3 + 4)
+
+| Command | Meaning | Implemented |
+|---|---|---|
+| `ware` | Print help | ✅ |
+| `ware --version` | Print version | ✅ |
+| `ware list` | List library apps and Runtime presence | ✅ |
+| `ware status` | Actual Runtime state | ✅ |
+| `ware start` / `stop` / `restart` | Lifecycle | ✅ |
+| `ware doctor` | Read-only diagnostics | ✅ |
+| `ware performance` | Live CPU/RAM/GPU/storage metrics (no fake FPS) | ✅ |
+| `ware gamepad` | Detect host gamepads (no injection) | ✅ |
+| `ware plugin {list,enable,disable,info}` | Manifest-based plugin management | ✅ |
+| `ware logs [--errors\|--runtime] [--lines N]` | Tail logs | ✅ |
+| `ware clean [--days N] [--yes]` | Delete old cache/temp files | ✅ |
+| `ware runtime {status,install,init,start,stop,restart,backends,doctor}` | Backend management | ✅ |
+| `ware install apk <path> [--keep-apk] [--icon] [--yes]` | Install local APK | ✅ |
+| `ware run <app>` | Launch registered app | ✅ |
+| `ware uninstall <app> [--keep-data] [--keep-backups] [--keep-keymap] [--allow-sudo] [--yes]` | Safe uninstall | ✅ |
+| `ware unistall <app>` | Alias of uninstall | ✅ |
+| `ware search <app> [--allow-sudo]` | Open Google Play search (no scraping) | ✅ |
+| `ware install google.play [--yes] [--allow-sudo]` | Guided GAPPS image switch | ✅ |
+| `ware install path <app>` / `ware install play <app>` | Open Store, detect real install, register | ✅ |
+| `ware hub` | Gaming Hub GUI | ✅ |
+| `ware settings` | Settings GUI | ✅ |
+| `ware keymap <app> [--list] [--apply-preset SLUG] [--export F] [--import F]` | Key Mapping editor/profiles | ✅ |
+| `ware runtime network {status,plan,enable,disable}` | Shared LAN via macvlan→ipvlan, static IP, ping-verified | ✅ (cần `--allow-sudo`) |
+| `ware update [--source PATH] [--yes] [--no-backup]` | Overwrite installed files from source checkout | ✅ |
+| `ware backup` / `ware restore` | Advanced features | ❌ Phase 7 (`WW021`) |
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | Internal error |
+| 2 | Invalid input / argparse usage |
+| 3 | App not found in library |
+| 4 | App not installed in Runtime |
+| 5 | Runtime problem |
+| 6 | Permission denied |
+| 7 | Confirmation required / cleanup refused |
+| 8 | Database error |
+| 9 | App already registered |
+| 10 | APK/package problem |
+| 20 | Feature not implemented in current phase |
+
+## Error format
+
+```text
+[WareWick] ERROR [WW010] Application not found in WareWick library.
+  Detail: No managed application matches 'foo'.
+  Possible cause: The name/slug/package was never registered, or was uninstalled.
+  Suggested solution: Run 'ware list' ...
+  Log: ~/.warewick/logs/errors.log
+```
+
+No command returns a bare "Unknown Error".

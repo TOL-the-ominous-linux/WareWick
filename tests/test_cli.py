@@ -1,0 +1,83 @@
+from __future__ import annotations
+
+import contextlib
+import io
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+from warewick import cli
+from warewick.core.errors import WarewickError
+from warewick.core.paths import ENV_HOME
+
+
+class CliTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        patcher = patch.dict(os.environ, {ENV_HOME: str(Path(self.temp.name) / ".warewick")}, clear=False)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    @staticmethod
+    def run_cli(*args: str) -> tuple[int, str, str]:
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = cli.main(list(args))
+        return code, stdout.getvalue(), stderr.getvalue()
+
+    def test_help_and_version(self) -> None:
+        code, out, _ = self.run_cli("--version")
+        self.assertEqual(code, 0)
+        self.assertIn("WareWick", out)
+
+        code, out, _ = self.run_cli()
+        self.assertEqual(code, 0)
+        self.assertIn("usage: ware", out)
+
+    def test_play_commands_require_google_play(self) -> None:
+        store = MagicMock()
+        store.is_available.return_value = (False, "Play is not installed in this test")
+        error = WarewickError(
+            "google_play_not_installed", detail="Play is not installed in this test"
+        )
+        store.open_search.side_effect = error
+        store.install_google_play.side_effect = error
+        with patch.object(cli, "_play_store", return_value=store):
+            code, _, err = self.run_cli("search", "Free Fire")
+            self.assertEqual(code, 5)
+            self.assertIn("WW005", err)
+
+            code, _, err = self.run_cli("install", "google.play")
+            self.assertEqual(code, 5)
+            self.assertIn("WW005", err)
+
+    def test_play_search_opens_store_without_scraping(self) -> None:
+        store = MagicMock()
+        store.is_available.return_value = (True, "")
+        store.open_search.return_value = True
+        with patch.object(cli, "_play_store", return_value=store):
+            code, out, _ = self.run_cli("search", "Free Fire")
+        self.assertEqual(code, 0)
+        self.assertIn("Opened Google Play search", out)
+        self.assertIn("unofficial API", out)
+
+    def test_uninstall_alias_resolves(self) -> None:
+        code, _, err = self.run_cli("unistall", "does-not-exist")
+        self.assertEqual(code, 3)
+        self.assertIn("WW010", err)
+
+    def test_status_and_doctor_work_without_runtime(self) -> None:
+        code, out, _ = self.run_cli("status")
+        self.assertEqual(code, 0)
+        self.assertIn("State:", out)
+
+        code, out, _ = self.run_cli("doctor")
+        self.assertEqual(code, 0)
+        self.assertIn("Database", out)
+
+
+if __name__ == "__main__":
+    unittest.main()

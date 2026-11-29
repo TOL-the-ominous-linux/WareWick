@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""WareWick CLI launcher. Resolves symlinks so it works from ~/.local/bin."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+EXECUTABLE = Path(__file__).resolve()
+SOURCE_ROOT = EXECUTABLE.parent.parent
+sys.path.insert(0, str(SOURCE_ROOT / "src"))
+
+from warewick.main import main  # noqa: E402
+
+if __name__ == "__main__":
+    raise SystemExit(main())

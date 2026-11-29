@@ -1,0 +1,4 @@
+# Phase 1/2/3: Python standard library only.
+# Phase 4 GUI: install PySide6 as a SYSTEM package (Arch/CachyOS: `pacman -S pyside6`).
+# The installer creates the venv with --system-site-packages so it is visible there.
+# We intentionally do NOT pip-install PySide6 here to avoid a duplicate ~200MB download.

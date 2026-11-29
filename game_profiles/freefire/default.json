@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "default",
+  "game": "Free Fire",
+  "description": "Keyboard/mouse preset for Free Fire. Relative coordinates use a 1600x900 reference screen.",
+  "match": {
+    "name_contains": ["free fire", "freefire"],
+    "package_contains": ["freefire"]
+  },
+  "reference": {
+    "width": 1600,
+    "height": 900
+  },
+  "buttons": [
+    {"id": "move", "type": "joystick", "x": 0.12, "y": 0.72, "w": 0.16, "h": 0.16, "key": "WASD", "label": "Move", "enabled": true},
+    {"id": "aim", "type": "aim", "x": 0.72, "y": 0.34, "w": 0.12, "h": 0.12, "key": "MOUSE_RIGHT", "label": "Aim", "enabled": true},
+    {"id": "fire", "type": "tap", "x": 0.80, "y": 0.62, "w": 0.08, "h": 0.08, "key": "MOUSE_LEFT", "label": "Fire", "enabled": true},
+    {"id": "scope", "type": "hold", "x": 0.80, "y": 0.44, "w": 0.07, "h": 0.07, "key": "T", "label": "Scope", "enabled": true},
+    {"id": "jump", "type": "tap", "x": 0.88, "y": 0.58, "w": 0.07, "h": 0.07, "key": "SPACE", "label": "Jump", "enabled": true},
+    {"id": "crouch", "type": "hold", "x": 0.86, "y": 0.74, "w": 0.07, "h": 0.07, "key": "C", "label": "Crouch", "enabled": true},
+    {"id": "prone", "type": "hold", "x": 0.93, "y": 0.78, "w": 0.06, "h": 0.06, "key": "Z", "label": "Prone", "enabled": true},
+    {"id": "reload", "type": "tap", "x": 0.70, "y": 0.78, "w": 0.07, "h": 0.07, "key": "R", "label": "Reload", "enabled": true},
+    {"id": "interact", "type": "tap", "x": 0.62, "y": 0.70, "w": 0.07, "h": 0.07, "key": "E", "label": "Interact", "enabled": true},
+    {"id": "weapon1", "type": "tap", "x": 0.74, "y": 0.88, "w": 0.06, "h": 0.06, "key": "1", "label": "Weapon 1", "enabled": true},
+    {"id": "weapon2", "type": "tap", "x": 0.82, "y": 0.88, "w": 0.06, "h": 0.06, "key": "2", "label": "Weapon 2", "enabled": true},
+    {"id": "inventory", "type": "tap", "x": 0.52, "y": 0.50, "w": 0.07, "h": 0.07, "key": "TAB", "label": "Inventory", "enabled": true},
+    {"id": "sprint", "type": "hold", "x": 0.11, "y": 0.88, "w": 0.08, "h": 0.08, "key": "SHIFT", "label": "Sprint", "enabled": true}
+  ]
+}

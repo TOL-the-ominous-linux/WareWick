@@ -1,0 +1,101 @@
+/* WareWick dark gaming theme */
+QWidget {
+    background: #12151c;
+    color: #e8ecf3;
+    font-family: "Inter", "Segoe UI", "Noto Sans", sans-serif;
+    font-size: 13px;
+}
+
+#sidebar {
+    background: #0d1016;
+    border-right: 1px solid #232936;
+    min-width: 190px;
+}
+
+#brand {
+    font-size: 22px;
+    font-weight: 700;
+    color: #ff7a66;
+    letter-spacing: 0.5px;
+}
+
+#pageTitle {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+#muted { color: #8b93a7; }
+
+#statusValue {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+QGroupBox {
+    border: 1px solid #262d3b;
+    border-radius: 10px;
+    margin-top: 14px;
+    padding: 14px;
+    background: #171b24;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 12px;
+    padding: 0 4px;
+    color: #ff9b8a;
+    font-weight: 600;
+}
+
+QPushButton {
+    background: #222a38;
+    border: 1px solid #303a4c;
+    border-radius: 7px;
+    padding: 8px 12px;
+}
+QPushButton:hover:!disabled { background: #2c3749; }
+QPushButton:disabled { color: #5c6474; border-color: #222831; }
+
+#navButton {
+    background: transparent;
+    border: none;
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 14px;
+}
+#navButton:checked {
+    background: #2a2230;
+    border-left: 3px solid #ff7a66;
+    color: #ffd9d1;
+}
+
+#dangerButton {
+    background: #3a2228;
+    border-color: #6b3540;
+    color: #ffb4b4;
+}
+
+QLineEdit, QComboBox, QSpinBox {
+    background: #1b202b;
+    border: 1px solid #303a4c;
+    border-radius: 7px;
+    padding: 7px 10px;
+    selection-background-color: #ff7a66;
+}
+
+QListWidget, QTableWidget {
+    background: #151922;
+    border: 1px solid #262d3b;
+    border-radius: 10px;
+    padding: 6px;
+}
+
+QListWidget::item { border-bottom: 1px solid #202633; }
+
+#appIcon {
+    border-radius: 8px;
+    background: #242b39;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+QMessageBox { background: #12151c; }

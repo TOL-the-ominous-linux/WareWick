@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# WareWick runtime data and credentials
+.warewick/
+key/
+secrets/
+*.pem
+*.key
+*.log
+
+# Release artifacts are published separately, not committed
+dist/
+*.tar.gz
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/

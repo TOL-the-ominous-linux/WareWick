@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "name": "default",
+  "game": "Liên Quân Mobile",
+  "description": "Keyboard preset for Liên Quân Mobile. Relative coordinates use a 1600x900 reference screen.",
+  "match": {
+    "name_contains": ["liên quân", "lien quan", "arena of valor"],
+    "package_contains": ["ltkg", "aov", "lienquan"]
+  },
+  "reference": {
+    "width": 1600,
+    "height": 900
+  },
+  "buttons": [
+    {"id": "move", "type": "joystick", "x": 0.13, "y": 0.72, "w": 0.16, "h": 0.16, "key": "WASD", "label": "Move", "enabled": true},
+    {"id": "basic_attack", "type": "tap", "x": 0.84, "y": 0.60, "w": 0.08, "h": 0.08, "key": "J", "label": "Basic attack", "enabled": true},
+    {"id": "skill_1", "type": "tap", "x": 0.75, "y": 0.50, "w": 0.08, "h": 0.08, "key": "U", "label": "Skill 1", "enabled": true},
+    {"id": "skill_2", "type": "tap", "x": 0.85, "y": 0.46, "w": 0.08, "h": 0.08, "key": "I", "label": "Skill 2", "enabled": true},
+    {"id": "skill_3", "type": "tap", "x": 0.92, "y": 0.56, "w": 0.08, "h": 0.08, "key": "O", "label": "Skill 3", "enabled": true},
+    {"id": "heal", "type": "tap", "x": 0.67, "y": 0.82, "w": 0.07, "h": 0.07, "key": "H", "label": "Heal", "enabled": true},
+    {"id": "recall", "type": "hold", "x": 0.52, "y": 0.88, "w": 0.07, "h": 0.07, "key": "B", "label": "Recall", "enabled": true},
+    {"id": "target", "type": "tap", "x": 0.62, "y": 0.64, "w": 0.07, "h": 0.07, "key": "Q", "label": "Target", "enabled": true},
+    {"id": "summoner", "type": "tap", "x": 0.90, "y": 0.78, "w": 0.07, "h": 0.07, "key": "F", "label": "Summoner spell", "enabled": true},
+    {"id": "buy", "type": "tap", "x": 0.44, "y": 0.82, "w": 0.07, "h": 0.07, "key": "G", "label": "Buy item", "enabled": true},
+    {"id": "confirm", "type": "tap", "x": 0.72, "y": 0.70, "w": 0.08, "h": 0.08, "key": "SPACE", "label": "Confirm", "enabled": true}
+  ]
+}
