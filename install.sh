@@ -45,7 +45,7 @@ info "CLI directory:     $BIN_DIR"
 
 mkdir -p -- "$INSTALL_DIR" "$BIN_DIR"
 
-for item in src bin scripts requirements.txt pyproject.toml README.md LICENSE docs tests game_profiles; do
+for item in src bin scripts requirements.txt pyproject.toml README.md README.vi.md README.zh-CN.md LICENSE docs tests game_profiles OFFICIAL_BUILD; do
     if [[ -e "$SOURCE_DIR/$item" ]]; then
         cp -a -- "$SOURCE_DIR/$item" "$INSTALL_DIR/"
     fi

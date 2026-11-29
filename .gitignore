@@ -12,9 +12,10 @@ secrets/
 *.key
 *.log
 
-# Release artifacts are published separately, not committed
+# Release artifacts and provenance marker are generated, not committed
 dist/
 *.tar.gz
+OFFICIAL_BUILD
 
 # Editors / OS
 .DS_Store

@@ -1,0 +1,58 @@
+# 命令（Phase 1 + 2 + 3 + 4）
+
+| 命令 | 含义 | 已实现 |
+|---|---|---|
+| `ware` | 打印帮助 | ✅ |
+| `ware --version` | 打印版本 | ✅ |
+| `ware list` | 列出程序库中的应用以及 Runtime 是否存在 | ✅ |
+| `ware status` | 真实的 Runtime 状态 | ✅ |
+| `ware start` / `stop` / `restart` | 生命周期管理 | ✅ |
+| `ware doctor` | 只读诊断 | ✅ |
+| `ware performance` | 实时 CPU/RAM/GPU/存储指标（不伪造 FPS） | ✅ |
+| `ware gamepad` | 检测主机手柄（不做注入） | ✅ |
+| `ware plugin {list,enable,disable,info}` | 基于 manifest 的插件管理 | ✅ |
+| `ware logs [--errors\|--runtime] [--lines N]` | 查看日志尾部 | ✅ |
+| `ware clean [--days N] [--yes]` | 删除旧的缓存/临时文件 | ✅ |
+| `ware runtime {status,install,init,start,stop,restart,backends,doctor}` | 后端管理 | ✅ |
+| `ware install apk <path> [--keep-apk] [--icon] [--yes]` | 安装本地 APK | ✅ |
+| `ware run <app>` | 启动已注册的应用 | ✅ |
+| `ware uninstall <app> [--keep-data] [--keep-backups] [--keep-keymap] [--allow-sudo] [--yes]` | 安全卸载 | ✅ |
+| `ware unistall <app>` | uninstall 的别名 | ✅ |
+| `ware search <app> [--allow-sudo]` | 打开 Google Play 搜索（不抓取） | ✅ |
+| `ware install google.play [--yes] [--allow-sudo]` | 引导式切换 GAPPS image | ✅ |
+| `ware install path <app>` / `ware install play <app>` | 打开 Store、检测真实安装、注册 | ✅ |
+| `ware hub` | Gaming Hub GUI | ✅ |
+| `ware settings` | 设置 GUI | ✅ |
+| `ware keymap <app> [--list] [--apply-preset SLUG] [--export F] [--import F]` | Key Mapping 编辑器/配置 | ✅ |
+| `ware runtime network {status,plan,enable,disable}` | 通过 macvlan→ipvlan 实现共享 LAN、静态 IP、ping 验证 | ✅（需要 `--allow-sudo`） |
+| `ware update [--source PATH] [--yes] [--no-backup]` | 从源码检出覆盖已安装文件 | ✅ |
+| `ware backup` / `ware restore` | 高级功能 | ❌ Phase 7（`WW021`） |
+
+## 退出码
+
+| 码 | 含义 |
+|---|---|
+| 0 | 成功 |
+| 1 | 内部错误 |
+| 2 | 无效输入 / argparse 用法错误 |
+| 3 | 程序库中找不到应用 |
+| 4 | 应用未安装在 Runtime 中 |
+| 5 | Runtime 问题 |
+| 6 | 权限被拒绝 |
+| 7 | 需要确认 / 拒绝清理 |
+| 8 | 数据库错误 |
+| 9 | 应用已注册 |
+| 10 | APK/package 问题 |
+| 20 | 当前 phase 未实现该功能 |
+
+## 错误格式
+
+```text
+[WareWick] ERROR [WW010] Application not found in WareWick library.
+  Detail: No managed application matches 'foo'.
+  Possible cause: The name/slug/package was never registered, or was uninstalled.
+  Suggested solution: Run 'ware list' ...
+  Log: ~/.warewick/logs/errors.log
+```
+
+没有任何命令会返回光秃秃的 "Unknown Error"。

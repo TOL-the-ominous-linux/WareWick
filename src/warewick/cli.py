@@ -9,13 +9,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Sequence
 
-from . import __version__
 from .apps.install_manager import InstallManager
 from .apps.launch_manager import LaunchManager
 from .apps.play_install_manager import PlayInstallManager
 from .apps.search_manager import SearchManager
 from .apps.uninstall_manager import UninstallManager
 from .core.config_manager import ConfigManager
+from .core.build_info import version_text
 from .core.database import Database
 from .core.errors import WarewickError
 from .core.logger import get_logger, log_file_for, setup_logging
@@ -23,6 +23,8 @@ from .core.paths import Paths
 from .core.update_manager import UpdateManager, installed_root
 from .gaming.gamepad import GamepadManager
 from .gaming.performance import PerformanceManager
+from .keymapping.input_manager import InputManager
+from .keymapping.injection import WaydroidShellInputBackend
 from .keymapping.mapping_manager import MappingManager
 from .plugins.plugin_manager import PluginManager
 from .runtime.network_manager import NetworkManager
@@ -37,6 +39,18 @@ from .utils.system_info import detect_system_info
 __all__ = ["build_parser", "main"]
 
 _PHASE_HINT = "See README.md section 'Phase status' for the planned phase."
+
+
+class _RawVersionAction(argparse.Action):
+    """Print the build banner verbatim, without argparse line wrapping."""
+
+    def __init__(self, option_strings, dest=argparse.SUPPRESS, default=argparse.SUPPRESS, help=None):
+        super().__init__(option_strings=option_strings, dest=dest, default=default, nargs=0, help=help)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        print(version_text())
+        parser.exit()
+
 
 
 @dataclass
@@ -83,7 +97,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="WareWick - Your Android. Your Linux. Your Gaming Hub.",
         epilog="Phase 1/2 build: core system + Android Runtime. See README.md for feature status.",
     )
-    parser.add_argument("--version", "-V", action="version", version=f"WareWick {__version__}")
+    parser.add_argument("--version", "-V", action=_RawVersionAction, help="show version and build source")
 
     commands = parser.add_subparsers(dest="command", metavar="COMMAND")
 
@@ -195,6 +209,9 @@ def build_parser() -> argparse.ArgumentParser:
     keymap_parser.add_argument("--apply-preset", help="Apply a built-in game profile slug, e.g. freefire")
     keymap_parser.add_argument("--export", help="Export profile to a .json file")
     keymap_parser.add_argument("--import", dest="import_file", help="Import profile from a .json file")
+    keymap_parser.add_argument("--inject", help="Inject one mapped button (live test)")
+    keymap_parser.add_argument("--allow-sudo", action="store_true", help="Allow scoped sudo for live injection")
+    keymap_parser.add_argument("--focused", action="store_true", help="Assert the game window has focus")
 
     commands.add_parser("settings", help="Open Settings GUI (Phase 4)")
 
@@ -587,6 +604,27 @@ def _cmd_keymap(ctx: Context, args: argparse.Namespace) -> int:
             raise WarewickError("invalid_input", detail="Pass an application name with --apply-preset.")
         result = manager.apply_preset(query, args.apply_preset)
         _info(f"Applied {result['game']} preset: {result['buttons']} buttons -> {result['path']}")
+        return 0
+
+    if args.inject:
+        if not query:
+            raise WarewickError("invalid_input", detail="Pass an application name with --inject.")
+        if not args.focused:
+            raise WarewickError(
+                "session_unsupported",
+                detail="Pass --focused only when the game window actually has focus.",
+            )
+        profile = manager.read_profile(query, args.profile)
+        button = next((item for item in profile.get("buttons", []) if item.get("id") == args.inject), None)
+        if button is None:
+            raise WarewickError("app_not_found", detail=f"Button '{args.inject}' not found in profile '{args.profile}'.")
+        backend = WaydroidShellInputBackend(
+            ctx.runtime,
+            allow_privileged=args.allow_sudo,
+            focus_check=lambda: True,
+        )
+        InputManager(backend).handle(button, pressed=True, window_focused=True)
+        _info(f"Injected button '{args.inject}' ({button.get('type')}).")
         return 0
 
     if args.export or args.import_file:

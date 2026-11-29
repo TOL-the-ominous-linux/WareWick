@@ -37,6 +37,7 @@ UPDATE_ENTRIES = (
     "LICENSE",
     "requirements.txt",
     "pyproject.toml",
+    "OFFICIAL_BUILD",
 )
 
 

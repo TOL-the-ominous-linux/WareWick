@@ -1,0 +1,58 @@
+# Lệnh (Phase 1 + 2 + 3 + 4)
+
+| Lệnh | Ý nghĩa | Đã triển khai |
+|---|---|---|
+| `ware` | In trợ giúp | ✅ |
+| `ware --version` | In phiên bản | ✅ |
+| `ware list` | Liệt kê app trong thư viện và sự hiện diện của Runtime | ✅ |
+| `ware status` | Trạng thái Runtime thực tế | ✅ |
+| `ware start` / `stop` / `restart` | Vòng đời (lifecycle) | ✅ |
+| `ware doctor` | Chẩn đoán chỉ đọc (read-only) | ✅ |
+| `ware performance` | Chỉ số CPU/RAM/GPU/storage theo thời gian thực (không có FPS giả) | ✅ |
+| `ware gamepad` | Phát hiện gamepad trên host (không injection) | ✅ |
+| `ware plugin {list,enable,disable,info}` | Quản lý plugin dựa trên manifest | ✅ |
+| `ware logs [--errors\|--runtime] [--lines N]` | Xem đuôi log (tail) | ✅ |
+| `ware clean [--days N] [--yes]` | Xóa các file cache/temp cũ | ✅ |
+| `ware runtime {status,install,init,start,stop,restart,backends,doctor}` | Quản lý backend | ✅ |
+| `ware install apk <path> [--keep-apk] [--icon] [--yes]` | Cài APK từ máy | ✅ |
+| `ware run <app>` | Chạy app đã đăng ký | ✅ |
+| `ware uninstall <app> [--keep-data] [--keep-backups] [--keep-keymap] [--allow-sudo] [--yes]` | Gỡ cài đặt an toàn | ✅ |
+| `ware unistall <app>` | Bí danh (alias) của lệnh uninstall | ✅ |
+| `ware search <app> [--allow-sudo]` | Mở tìm kiếm trên Google Play (không scrape) | ✅ |
+| `ware install google.play [--yes] [--allow-sudo]` | Chuyển sang image GAPPS có hướng dẫn | ✅ |
+| `ware install path <app>` / `ware install play <app>` | Mở Store, phát hiện cài đặt thật, đăng ký | ✅ |
+| `ware hub` | GUI Gaming Hub | ✅ |
+| `ware settings` | GUI Cài đặt | ✅ |
+| `ware keymap <app> [--list] [--apply-preset SLUG] [--export F] [--import F]` | Editor/profile Key Mapping | ✅ |
+| `ware runtime network {status,plan,enable,disable}` | Chia sẻ LAN qua macvlan→ipvlan, IP tĩnh, xác minh bằng ping | ✅ (cần `--allow-sudo`) |
+| `ware update [--source PATH] [--yes] [--no-backup]` | Ghi đè các file đã cài từ source checkout | ✅ |
+| `ware backup` / `ware restore` | Tính năng nâng cao | ❌ Phase 7 (`WW021`) |
+
+## Mã exit
+
+| Mã | Ý nghĩa |
+|---|---|
+| 0 | Thành công |
+| 1 | Lỗi nội bộ |
+| 2 | Input không hợp lệ / dùng argparse sai |
+| 3 | Không tìm thấy app trong thư viện |
+| 4 | App chưa được cài trong Runtime |
+| 5 | Vấn đề về Runtime |
+| 6 | Từ chối quyền (permission denied) |
+| 7 | Cần xác nhận / từ chối dọn dẹp |
+| 8 | Lỗi database |
+| 9 | App đã được đăng ký |
+| 10 | Vấn đề về APK/package |
+| 20 | Tính năng chưa được triển khai ở phase hiện tại |
+
+## Định dạng lỗi
+
+```text
+[WareWick] ERROR [WW010] Application not found in WareWick library.
+  Detail: No managed application matches 'foo'.
+  Possible cause: The name/slug/package was never registered, or was uninstalled.
+  Suggested solution: Run 'ware list' ...
+  Log: ~/.warewick/logs/errors.log
+```
+
+Không có lệnh nào trả về lỗi trơn "Unknown Error" (lỗi không xác định).

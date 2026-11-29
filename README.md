@@ -2,68 +2,70 @@
 
 **Your Android. Your Linux. Your Gaming Hub.**
 
-WareWick là nền tảng quản lý Android Runtime trên Linux. Người dùng không cần gõ trực tiếp lệnh Waydroid: mọi thao tác được đi qua CLI và lớp Runtime Backend có thể thay thế được trong tương lai.
+WareWick is a platform for managing an Android Runtime on Linux. You do not need to type Waydroid commands directly: every action goes through the CLI and a replaceable Runtime Backend layer.
 
-> **Trạng thái hiện tại: Phase 1 → 8.**
-> Đầy đủ core system, Android Runtime, Google Play workflow, Gaming Hub GUI, Key Mapping profiles/editor, Game Profiles, Performance, Backup/Restore, Plugin, Gamepad detection, self-update và release tooling. Live input injection (keyboard/gamepad) vẫn tắt có chủ đích vì chưa có backend được chọn rõ ràng; WareWick báo rõ thay vì tạo giao diện/kết quả giả.
+> **Current status: Phases 1 → 8 (all complete).**
+> Version **0.8.0**. The full core system, Android Runtime, Google Play workflow, Gaming Hub GUI, Key Mapping profiles/editor, Game Profiles, Performance, Backup/Restore, Plugin, Gamepad detection, self-update, and release tooling are all implemented. Live input injection (keyboard/gamepad) is **opt-in only** and deliberately conservative: it is enabled via `ware keymap <app> --inject <button-id> --allow-sudo --focused`, requires an explicit focus assertion, and supports only simple tap/keyevent actions. WareWick reports limitations honestly instead of presenting fake interfaces or fake results.
 
----
-
-## 1. Yêu cầu
-
-- Linux (Ubuntu, Debian, Linux Mint, Fedora, Arch, Manjaro hoặc tương thích).
-- Python 3.9 trở lên.
-- CPU x86_64 hoặc ARM64.
-- Đủ dung lượng cho `~/.warewick` và cho Android Runtime.
-- Waydroid chỉ cần thiết nếu bạn muốn chạy ứng dụng Android thật. WareWick không tự cài Waydroid bằng sudo.
-- Desktop X11 hoặc Wayland (được nhận diện bởi `ware doctor`; Phase 1/2 không cần input injection).
-
-Phase 1/2 chỉ dùng stdlib. Phase 4 cần `PySide6` (`requirements.txt` có khai báo; trên Arch/CachyOS cài gói `pyside6`). Installer vẫn tạo venv và cài dependencies từ `requirements.txt`.
+Official repository: <https://github.com/TOL-the-ominous-linux/WareWick>
 
 ---
 
-## 2. Cài đặt
+## 1. Requirements
+
+- Linux (Ubuntu, Debian, Linux Mint, Fedora, Arch, Manjaro, or compatible).
+- Python 3.9 or newer.
+- An x86_64 or ARM64 CPU.
+- Sufficient disk space for `~/.warewick` and for the Android Runtime.
+- Waydroid is only required if you want to run real Android applications. WareWick never installs Waydroid for you with `sudo`.
+- An X11 or Wayland desktop (detected by `ware doctor`; Phases 1/2 do not require input injection).
+
+Phases 1/2 use only the Python standard library. Phase 4 requires `PySide6` (declared in `requirements.txt`; on Arch/CachyOS install the `pyside6` package). The installer still creates a virtualenv and installs dependencies from `requirements.txt`.
+
+---
+
+## 2. Installation
 
 ```bash
-git clone <repository-url> WareWick
+git clone https://github.com/TOL-the-ominous-linux/WareWick.git WareWick
 cd WareWick
 ./install.sh
 ```
 
-Installer:
+The installer:
 
-- Từ chối chạy bằng root.
-- Tạo venv tại `~/.local/share/warewick/.venv`.
-- Copy source vào `~/.local/share/warewick`.
-- Tạo symlink `~/.local/bin/ware`.
-- Khởi tạo `~/.warewick`.
-- Có thể chạy lại nhiều lần mà không tạo bản cài trùng.
+- Refuses to run as root.
+- Creates a virtualenv at `~/.local/share/warewick/.venv`.
+- Copies the source into `~/.local/share/warewick`.
+- Creates the symlink `~/.local/bin/ware`.
+- Initializes `~/.warewick`.
+- Can be run repeatedly without creating a duplicate installation.
 
-Nếu `~/.local/bin` chưa có trong PATH:
+If `~/.local/bin` is not yet on your PATH:
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Gỡ cài đặt:
+Uninstall:
 
 ```bash
-./uninstall.sh                 # giữ ~/.warewick
-./uninstall.sh --purge-data    # xóa cả ~/.warewick (cần gõ DELETE)
+./uninstall.sh                 # keep ~/.warewick
+./uninstall.sh --purge-data    # also delete ~/.warewick (you must type DELETE)
 ```
 
-Uninstaller **không** gỡ Waydroid hay app Android.
+The uninstaller **does not** remove Waydroid or Android applications.
 
-Chạy trực tiếp từ source (không cần cài):
+Run directly from source (no installation required):
 
 ```bash
 python3 ware.py --version
-python3 -m warewick --version   # với PYTHONPATH=src
+python3 -m warewick --version   # with PYTHONPATH=src
 ```
 
 ---
 
-## 3. Cấu trúc lưu trữ `.warewick`
+## 3. The `.warewick` storage layout
 
 ```text
 ~/.warewick/
@@ -85,56 +87,56 @@ python3 -m warewick --version   # với PYTHONPATH=src
 └── temp/
 ```
 
-Có thể đổi vị trí bằng `WAREWICK_HOME=/đường/dẫn/khác` hoặc `storage.directory` trong `settings.json`.
+The location can be changed with `WAREWICK_HOME=/another/path` or with `storage.directory` in `settings.json`.
 
 ---
 
-## 4. CLI cơ bản
+## 4. Basic CLI
 
 ```bash
 ware                       # help
-ware --version             # phiên bản
-ware list                  # app đã đăng ký trong thư viện
-ware status                # trạng thái Runtime thật
-ware start                 # khởi động Runtime
-ware stop                  # dừng Runtime
-ware restart               # khởi động lại
-ware doctor                # chẩn đoán read-only
-ware runtime               # quản lý backend
-ware logs                  # log WareWick
-ware logs --errors         # log lỗi
-ware logs --runtime        # log Runtime
-ware clean                 # dọn cache/temp cũ do WareWick tạo
-ware update                # ghi đè bản cài từ source checkout hiện tại
+ware --version             # version
+ware list                  # apps registered in the library
+ware status                # real Runtime state
+ware start                 # start the Runtime
+ware stop                  # stop the Runtime
+ware restart               # restart
+ware doctor                # read-only diagnostics
+ware runtime               # manage backends
+ware logs                  # WareWick logs
+ware logs --errors         # error logs
+ware logs --runtime        # Runtime logs
+ware clean                 # clean old cache/temp files created by WareWick
+ware update                # overwrite the installation from the current source checkout
 ```
 
-Mọi lỗi đều có mã (`WW001` … `WW999`), mô tả, nguyên nhân, gợi ý và đường dẫn log. exit code tuân theo `docs/COMMANDS.md`.
+Every error has a code (`WW001` … `WW999`), a description, a cause, a suggestion, and a log path. Exit codes follow `docs/COMMANDS.md` (English: `docs/en/COMMANDS.md`).
 
 ---
 
 ## 5. Android Runtime (Phase 2)
 
-WareWick dùng lớp `RuntimeBackend`. GUI/CLI không gọi lệnh Waydroid trực tiếp.
+WareWick uses a `RuntimeBackend` layer. The GUI and CLI never call Waydroid commands directly.
 
-Trạng thái được báo chính xác, không hiển thị `RUNNING` khi session/container chưa được xác nhận:
+State is reported accurately; `RUNNING` is never shown unless the session/container has been confirmed:
 
 ```text
 NOT_INSTALLED | NOT_INITIALIZED | STOPPED | STARTING | RUNNING | STOPPING | ERROR
 ```
 
-Lệnh hữu ích:
+Useful commands:
 
 ```bash
 ware doctor
 ware runtime backends
-ware runtime install     # chỉ hướng dẫn; không sudo âm thầm
-ware runtime init        # yêu cầu quyền rõ ràng; thường chạy: sudo waydroid init
+ware runtime install     # guidance only; never silent sudo
+ware runtime init        # requires explicit privileges; typically: sudo waydroid init
 ware start
 ware status
 ware stop
 ```
 
-Nếu Waydroid chưa cài, WareWick sẽ in lệnh phù hợp với distro (pacman/apt/dnf) thay vì tự ý cài.
+If Waydroid is not installed, WareWick prints the appropriate command for your distro (pacman/apt/dnf) instead of installing it silently.
 
 ---
 
@@ -146,10 +148,12 @@ ware search "Free Fire"
 ware install path "Free Fire"
 ```
 
-- `install google.play` kiểm tra image hiện tại. Nếu đang dùng VANILLA, lệnh đưa ra đúng lệnh `sudo waydroid init -f -s GAPPS`, sao lưu config trước và chỉ tự chạy khi bạn thêm `--allow-sudo`.
-- `search` mở đúng trang tìm kiếm trong Google Play bằng `market://`; WareWick **không scrape** và không hiển thị kết quả giả. Nếu không cấp `--allow-sudo`, Store được mở và bạn tìm kiếm bằng ô tìm kiếm của Store.
-- `install path/play` mở Store, chờ bạn cài thật, phát hiện package mới trong Runtime rồi đăng ký vào `.warewick`. Ghi nhận vào bảng `downloads` với trạng thái thật, không giả phần trăm.
-- Play Protect do Google xử lý sau khi đăng nhập; WareWick không bỏ qua xác thực.
+- `install google.play` checks the current image. If the active image is VANILLA, it prints the exact command `sudo waydroid init -f -s GAPPS`, backs up the config first, and only runs it when you add `--allow-sudo`.
+- `search` opens the correct Google Play search page using `market://`; WareWick **does not scrape** and does not display fake results. Without `--allow-sudo`, the Store is opened and you search using the Store's own search field.
+- `install path/play` opens the Store, waits for you to install the app for real, detects the new package in the Runtime, and registers it in `.warewick`. It is recorded in the `downloads` table with real status, never a fake percentage.
+- Play Protect is handled by Google after sign-in; WareWick does not bypass authentication.
+
+---
 
 ## 5.2 Gaming Hub (Phase 4)
 
@@ -158,25 +162,50 @@ ware hub
 ware settings
 ```
 
-Giao diện PySide6 dark theme gồm: Home (trạng thái Runtime, app gần đây), My Games, My Apps, Google Play, Downloads, Settings. Các nút Key Mapping/Performance bị vô hiệu hóa có tooltip báo phase tương ứng — không có nút giả. Các thao tác nặng chạy trong QThread để không treo UI.
+A dark-themed PySide6 GUI with: Home (Runtime status, recent apps), My Games, My Apps, Google Play, Downloads, and Settings. The Key Mapping/Performance buttons are disabled with tooltips naming the corresponding phase — there are no fake buttons. Heavy operations run in QThreads so the UI does not freeze.
 
-## 5.3 Key Mapping & Game Profiles (Phase 5 + 6)
+---
+
+## 5.3 Key Mapping & Game Profiles (Phases 5 + 6)
 
 ```bash
-ware keymap "Free Fire"                       # mở editor trong Hub
+ware keymap "Free Fire"                       # open the editor in the Hub
 ware keymap "Free Fire" --list
 ware keymap "Free Fire" --apply-preset freefire
 ware keymap "Free Fire" --export ~/keymap.json
 ware keymap "Free Fire" --import ~/keymap.json --profile custom
 ```
 
-- Profile lưu trong `~/.warewick/apps/<slug>/keymap/*.json`.
-- Tọa độ là tỷ lệ `0..1` theo chiều rộng/cao màn hình, tự thích nghi mọi độ phân giải.
-- Editor kéo thả được nút, đổi type/key/label, thêm/xóa, Save/Apply preset.
-- Preset mẫu nằm ngoài source code tại `game_profiles/freefire/default.json` và `game_profiles/lienquan/default.json`; thêm game mới không cần sửa code.
-- **Live input injection chưa bật**: Phase 5 chỉ làm profile/editor. Không gửi sự kiện vào desktop hay game khi chưa có backend được chọn rõ ràng; không bot/anti-cheat bypass.
+- Profiles are stored in `~/.warewick/apps/<slug>/keymap/*.json`.
+- Coordinates are ratios in the range `0..1` relative to screen width/height, so they adapt to any resolution.
+- The editor lets you drag buttons, change type/key/label, add/remove buttons, and Save/Apply presets.
+- Sample presets live outside the source code at `game_profiles/freefire/default.json` and `game_profiles/lienquan/default.json`; adding a new game does not require code changes.
+- **Live input injection is opt-in** (see Section 5.3.1 below). The default remains profile/editor only — no events are sent to the desktop or game unless you explicitly opt in, and there are no bot/anti-cheat bypass features.
 
-## 5.4 Android dùng chung mạng LAN với host
+### 5.3.1 Live input injection (opt-in)
+
+Live keyboard/gamepad injection is disabled by default. It is a deliberate, narrowly scoped feature that uses Waydroid's official `input` command:
+
+```bash
+ware keymap <app> --inject <button-id> --allow-sudo --focused
+```
+
+For example:
+
+```bash
+ware keymap "Free Fire" --inject jump --allow-sudo --focused
+```
+
+Guards and limits:
+
+- `--allow-sudo` is required: without it, injection is refused with a permission error. Only a scoped privileged command is run, never the whole program as root.
+- `--focused` asserts that the game window actually has focus; without it, injection is refused.
+- Only **simple tap/keyevent** actions are supported. Control types such as `joystick`, `aim`, `camera`, `scroll`, and `multi` fail loudly with a "not implemented" error instead of pretending to work; they would need a `uinput`-capable backend.
+- No game memory is touched and there is no bot/anti-cheat bypass.
+
+---
+
+## 5.4 Android sharing the host's LAN
 
 ```bash
 ware runtime network status
@@ -185,16 +214,18 @@ ware runtime network enable --allow-sudo --yes
 ware runtime network disable --allow-sudo --yes
 ```
 
-- Mặc định Waydroid dùng NAT `192.168.240.0/24` qua `waydroid0`.
-- Chế độ shared-LAN thay NIC của container bằng `macvlan` trên interface host, fallback `ipvlan l2` nếu Wi-Fi từ chối macvlan.
-- Android nhận IP tĩnh cùng subnet với host (WareWick chọn IP trống, đặt gateway/DNS) rồi **ping gateway thật** mới tính là thành công.
-- Để host ↔ Android nói chuyện được (ipvlan/macvlan vốn cô lập với interface cha), WareWick tạo thêm interface shim `ww-host0` trên host, thêm route hai chiều và ping kiểm tra cả hai hướng.
-- `waydroid shell` không trả exit code của lệnh con, nên WareWick đọc trực tiếp kết quả `ping` để xác minh — không tin exit code giả.
-- Mọi thay đổi đều backup config, lưu state và tự rollback (kể cả shim/route) nếu không thông.
-- Trên máy này `macvlan` bị Wi-Fi chặn; `ipvlan l2` đã hoạt động và được chọn tự động.
-- Không tự chạy sudo: phải có `--allow-sudo`.
+- By default Waydroid uses NAT `192.168.240.0/24` through `waydroid0`.
+- Shared-LAN mode replaces the container NIC with `macvlan` on a host interface, falling back to `ipvlan l2` if Wi-Fi refuses `macvlan`.
+- Android receives a static IP in the same subnet as the host (WareWick picks a free IP and sets gateway/DNS), then **pings the real gateway** before success is reported.
+- To let host ↔ Android communicate (ipvlan/macvlan are isolated from the parent interface by design), WareWick creates an additional host shim interface `ww-host0`, adds two-way routes, and verifies both directions with ping.
+- `waydroid shell` does not return the child command's exit code, so WareWick reads the `ping` output directly rather than trusting a fake exit code.
+- Every change backs up the config, saves state, and rolls back automatically (including shim/routes) if connectivity fails.
+- On the development machine, `macvlan` is blocked by Wi-Fi; `ipvlan l2` works and is selected automatically.
+- Sudo is never run implicitly: `--allow-sudo` is required.
 
-## 6. Cài APK
+---
+
+## 6. Installing an APK
 
 ```bash
 ware install apk ~/Downloads/game.apk
@@ -202,90 +233,97 @@ ware install apk ~/Downloads/game.apk --keep-apk
 ware install apk ~/Downloads/game.apk --icon ~/Pictures/game.png --yes
 ```
 
-Quy trình:
+Flow:
 
-1. Kiểm tra file, ZIP/APK, `AndroidManifest.xml`, chữ ký, ABI, SHA-256.
-2. Dùng `aapt`/`apksigner` nếu có để lấy package name/version và verify signature. Nếu thiếu, WareWick **nói rõ** thay vì đoán.
-3. Yêu cầu xác nhận.
-4. Cài qua Android Package Manager của Runtime.
-5. Tạo `~/.warewick/apps/<slug>/`, ghi `app.json`, `manifest.json`.
-6. Đăng ký vào SQLite.
+1. Validate the file, ZIP/APK structure, `AndroidManifest.xml`, signature, ABI, and SHA-256.
+2. Use `aapt`/`apksigner` if available to obtain package name/version and verify the signature. If they are missing, WareWick **says so** instead of guessing.
+3. Ask for confirmation.
+4. Install through the Runtime's Android Package Manager.
+5. Create `~/.warewick/apps/<slug>/` and write `app.json` and `manifest.json`.
+6. Register the app in SQLite.
 
-APK gốc của người dùng **không bị xóa**; `--keep-apk` chỉ tạo bản copy trong thư viện.
+Your original APK is **never deleted**; `--keep-apk` only creates a copy inside the library.
 
 ---
 
-## 7. Chạy và gỡ app
+## 7. Running and uninstalling apps
 
 ```bash
 ware run "Demo Game"
 ware list
 ware uninstall "Demo Game"
-ware unistall "Demo Game"       # alias tương thích
+ware unistall "Demo Game"       # compatibility alias
 ```
 
-Nếu Waydroid không xóa được package qua lệnh user-level, WareWick sẽ báo `WW015` kèm lệnh cụ thể. Chỉ khi bạn chủ động thêm `--allow-sudo`, WareWick mới chạy đúng một lệnh có quyền：`sudo waydroid shell pm uninstall <package>`. Không dùng sudo cho toàn bộ chương trình.
+If Waydroid cannot remove the package with a user-level command, WareWick reports `WW015` together with the specific command. Only when you explicitly add `--allow-sudo` will WareWick run exactly one privileged command: `sudo waydroid shell pm uninstall <package>`. Sudo is never applied to the whole program.
 
-`ware uninstall` hiển thị plan: package nào sẽ bị xóa, thư mục WareWick nào sẽ bị xóa, dữ liệu nào được giữ. Phải xác nhận. WareWick chỉ xóa trong `~/.warewick/apps/<slug>`; không xóa thư mục tùy ý hoặc symlink.
+`ware uninstall` shows a plan: which package will be removed, which WareWick directory will be deleted, and which data will be kept. Confirmation is required. WareWick only deletes inside `~/.warewick/apps/<slug>`; it never deletes arbitrary directories or symlinks.
 
 ---
 
 ## 8. Phase status
 
-| Phase | Nội dung | Trạng thái |
+| Phase | Content | Status |
 |---|---|---|
-| 1 | Project structure, installer, CLI, DB, config, logging, `.warewick` | ✅ Xong |
-| 2 | Runtime detection, Waydroid backend, start/stop/status, APK install/launch/uninstall | ✅ Xong (đã test runtime thật) |
-| 3 | Google Play, GAPPS switch, Store search/install (không scrape) | ✅ Xong (CLI; cần GAPPS image để dùng Play) |
-| 4 | Gaming Hub GUI (Home/My Games/My Apps/Google Play/Downloads/Settings) | ✅ Xong (smoke-tested offscreen) |
-| 5 | Key Mapping profiles + editor + overlay | ✅ Xong; live injection vẫn tắt (chưa chọn backend) |
-| 6 | Free Fire / Liên Quân profiles | ✅ Xong (JSON database, apply preset) |
-| 7 | Performance, Backup/Restore, Plugin, Gamepad, Update | ✅ Xong (gamepad chỉ detection; injection cần backend riêng) |
-| 8 | Security audit, docs, installer validation, release package | ✅ Xong (`scripts/validate_release.sh`, `scripts/package_release.sh`) |
+| 1 | Project structure, installer, CLI, DB, config, logging, `.warewick` | ✅ Complete |
+| 2 | Runtime detection, Waydroid backend, start/stop/status, APK install/launch/uninstall | ✅ Complete (verified against a real runtime) |
+| 3 | Google Play, GAPPS switch, Store search/install (no scraping) | ✅ Complete (CLI; a GAPPS image is required to use Play) |
+| 4 | Gaming Hub GUI (Home/My Games/My Apps/Google Play/Downloads/Settings) | ✅ Complete (smoke-tested offscreen) |
+| 5 | Key Mapping profiles + editor + overlay | ✅ Complete; live injection is opt-in via `--inject ... --allow-sudo --focused` (simple tap/keyevent only) |
+| 6 | Free Fire / Liên Quân profiles | ✅ Complete (JSON database, apply preset) |
+| 7 | Performance, Backup/Restore, Plugin, Gamepad, Update | ✅ Complete (gamepad is detection-only; injection needs a dedicated backend) |
+| 8 | Security audit, docs, installer validation, release package, GPG signing | ✅ Complete (`scripts/validate_release.sh`, `scripts/package_release.sh`) |
 
-### Tự cập nhật bản cài
+### Self-updating the installation
 
-Chạy từ thư mục source:
+Run from the source directory:
 
 ```bash
 cd ~/Dự\ án/pear
-ware update          # hoặc: ware update --source ~/Dự\ án/pear
+ware update          # or: ware update --source ~/Dự\ án/pear
 ```
 
-`ware update` sẽ:
+`ware update` will:
 
-- so sánh hash từng file, chỉ ghi đè file khác;
-- backup program files cũ vào `~/.warewick/backups/warewick-update-<timestamp>.tar.gz`;
-- ghi manifest SHA-256 tương ứng;
-- compile-check sau khi ghi đè;
-- **không đụng** `~/.warewick/config`, DB, app library hay log;
-- không ảnh hưởng tiến trình đang chạy — restart CLI/GUI để dùng code mới.
+- compare hashes of each file and overwrite only the files that differ;
+- back up the old program files to `~/.warewick/backups/warewick-update-<timestamp>.tar.gz`;
+- write the corresponding SHA-256 manifest;
+- run a compile check after overwriting;
+- **not touch** `~/.warewick/config`, the database, the app library, or logs;
+- not affect already-running processes — restart the CLI/GUI to use the new code.
 
-Dùng `--yes` để bỏ qua xác nhận, `--no-backup` nếu bạn chắc chắn không cần backup.
+Use `--yes` to skip confirmation and `--no-backup` if you are certain you do not need a backup.
 
 ---
 
-## 9. Kiểm thử
+## 9. Testing
 
-Không có pytest trong môi trường phát triển; dùng `unittest` (stdlib):
+There is no pytest in the development environment; use `unittest` (stdlib):
 
 ```bash
 python3 -m unittest discover -s tests -t . -v
 ```
 
-Bài test dùng mock backend: không cần Waydroid thật. Bao gồm DB/migration, config, path safety, APK inspector, Waydroid status parsing, install → launch → uninstall, CLI exit code, log redaction, shell syntax và GUI smoke test (offscreen, bỏ qua nếu thiếu PySide6).
+The tests use a mock backend: no real Waydroid is required. Coverage includes DB/migrations, config, path safety, APK inspector, Waydroid status parsing, install → launch → uninstall, CLI exit codes, log redaction, shell syntax, and an offscreen GUI smoke test (skipped if PySide6 is unavailable).
 
-> Runtime thật đã được kiểm chứng: `ware doctor`, `ware start`, `ware status`, `ware install apk`, `ware run`, `ware uninstall`. Google Play chỉ chạy được sau khi đổi sang GAPPS image; môi trường test hiện vẫn dùng VANILLA.
+> The real runtime has been verified: `ware doctor`, `ware start`, `ware status`, `ware install apk`, `ware run`, `ware uninstall`. Google Play only works after switching to a GAPPS image; the test environment still uses VANILLA.
 
 ---
 
-## 10. Bảo mật
+## 10. Security
 
-- Không chạy WareWick bằng root; không `sudo pip`.
-- Subprocess luôn dùng danh sách đối số, không `shell=True`.
-- Không lưu mật khẩu/token; log được redact.
-- Không scrape Google Play, không API trái phép, không phân phối APK có bản quyền.
-- Không can thiệp bộ nhớ game, không bot/anti-cheat bypass.
-- Xóa dữ liệu chỉ trong thư mục WareWick quản lý và có xác nhận.
+- Do not run WareWick as root; never `sudo pip`.
+- Subprocesses always use argument lists — no `shell=True`.
+- No passwords/tokens are stored; logs are redacted.
+- No Google Play scraping, no unauthorized APIs, and no distribution of copyrighted APKs.
+- No game-memory tampering and no bot/anti-cheat bypass.
+- Data is deleted only inside WareWick-managed directories and only with confirmation.
 
-Xem thêm trong `docs/ARCHITECTURE.md` và `docs/TROUBLESHOOTING.md`.
+Release artifacts are signed with the WareWick release key. Its fingerprint is:
+
+```text
+73E610FACCA417B8EFB98FB86EC0CEB330D3D6B1
+WareWick Release <warewick-release@users.noreply.github.com>
+```
+
+See also `docs/ARCHITECTURE.md` and `docs/TROUBLESHOOTING.md` (English versions: `docs/en/ARCHITECTURE.md` and `docs/en/TROUBLESHOOTING.md`).
