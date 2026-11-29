@@ -67,4 +67,4 @@ gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c SHA256SUMS
 ```
 
-The private key stays outside the repo with mode `600`. It currently has no passphrase so releases can be signed non-interactively; protect the host account accordingly.
+The private key stays outside the repo with mode `600` and is protected by a passphrase. For non-interactive signing, store the passphrase in `/tmp/opencode/gpg.pass` (in fish, run `gopass`), then run `WAREWICK_GPG_PASSPHRASE_FILE=/tmp/opencode/gpg.pass ./scripts/package_release.sh`. Delete the passphrase file afterwards.

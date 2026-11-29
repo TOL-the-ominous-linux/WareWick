@@ -33,8 +33,11 @@ tar -czf "$DIST/$NAME.tar.gz" -C "$DIST" "$NAME"
     sha256sum "$NAME.tar.gz" > SHA256SUMS
     GPG_HOME="${GNUPGHOME:-$HOME/.warewick/secrets/gnupg}"
     if [[ -d "$GPG_HOME" ]] && gpg --homedir "$GPG_HOME" --list-secret-keys >/dev/null 2>&1; then
-        gpg --homedir "$GPG_HOME" --batch --yes --armor \
-            --output SHA256SUMS.asc --detach-sign SHA256SUMS
+        SIGN_ARGS=(--homedir "$GPG_HOME" --batch --yes --armor --output SHA256SUMS.asc --detach-sign)
+        if [[ -n "${WAREWICK_GPG_PASSPHRASE_FILE:-}" && -f "$WAREWICK_GPG_PASSPHRASE_FILE" ]]; then
+            SIGN_ARGS+=(--pinentry-mode loopback --passphrase-file "$WAREWICK_GPG_PASSPHRASE_FILE")
+        fi
+        gpg "${SIGN_ARGS[@]}" SHA256SUMS
         echo "Signature: $DIST/SHA256SUMS.asc"
     else
         echo "Signature: skipped (no release key found)"

@@ -67,4 +67,4 @@ gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c SHA256SUMS
 ```
 
-Khóa riêng (private key) nằm ngoài repo với mode `600`. Hiện khóa không có passphrase để các bản phát hành có thể được ký mà không cần tương tác; hãy bảo vệ tài khoản host cho phù hợp.
+Khóa riêng nằm ngoài repo với quyền `600` và được bảo vệ bằng passphrase. Để ký không tương tác, lưu passphrase vào `/tmp/opencode/gpg.pass` (trong fish chạy `gopass`), rồi chạy `WAREWICK_GPG_PASSPHRASE_FILE=/tmp/opencode/gpg.pass ./scripts/package_release.sh`. Xóa file passphrase sau khi dùng.

@@ -67,4 +67,4 @@ gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c SHA256SUMS
 ```
 
-私钥保存在仓库之外，权限为 `600`。它目前没有口令短语，以便非交互地签名发布包；请相应保护宿主账户。
+私钥保存在仓库之外，权限为 `600`，并受口令短语保护。若需非交互签名，请将口令短语写入 `/tmp/opencode/gpg.pass`（在 fish 中运行 `gopass`），然后执行 `WAREWICK_GPG_PASSPHRASE_FILE=/tmp/opencode/gpg.pass ./scripts/package_release.sh`。用完后删除该口令文件。
