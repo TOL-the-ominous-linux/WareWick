@@ -25,6 +25,7 @@
 | `ware settings` | Settings GUI | ✅ |
 | `ware keymap <app> [--list] [--apply-preset SLUG] [--export F] [--import F]` | Key Mapping editor/profiles | ✅ |
 | `ware keymap <app> --inject <button-id> --allow-sudo --focused` | Opt-in live injection (simple tap/keyevent only; requires focus assertion and `--allow-sudo`) | ✅ |
+| `ware keymap <app> --listen --allow-sudo --focused [--timeout N]` | Opt-in evdev capture via `scripts/setup_input.sh` (no global device grab) | ✅ |
 | `ware runtime network {status,plan,enable,disable}` | Shared LAN via macvlan→ipvlan, static IP, ping-verified (requires `--allow-sudo`) | ✅ |
 | `ware update [--source PATH] [--yes] [--no-backup]` | Overwrite installed files from source checkout | ✅ |
 | `ware backup <app> [--list] [--yes]` / `ware restore <app> [--archive F] [--yes]` | Managed app backup/restore | ✅ (Phase 7) |

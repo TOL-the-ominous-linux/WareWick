@@ -24,9 +24,13 @@
 | `ware hub` | Gaming Hub GUI | ✅ |
 | `ware settings` | 设置 GUI | ✅ |
 | `ware keymap <app> [--list] [--apply-preset SLUG] [--export F] [--import F]` | Key Mapping 编辑器/配置 | ✅ |
+| `ware keymap <app> --inject <button-id> --allow-sudo --focused` | 选择性实时注入（仅限简单 tap/keyevent；需要焦点断言和 `--allow-sudo`） | ✅ |
+| `ware keymap <app> --listen --allow-sudo --focused [--timeout N]` | 通过 `scripts/setup_input.sh` 进行选择性 evdev 捕获（不全局抓取设备） | ✅ |
 | `ware runtime network {status,plan,enable,disable}` | 通过 macvlan→ipvlan 实现共享 LAN、静态 IP、ping 验证 | ✅（需要 `--allow-sudo`） |
 | `ware update [--source PATH] [--yes] [--no-backup]` | 从源码检出覆盖已安装文件 | ✅ |
 | `ware backup` / `ware restore` | 高级功能 | ❌ Phase 7（`WW021`） |
+
+> 实时键盘/手柄注入为选择性启用且保持保守：使用 Waydroid 官方的 `input` 命令，需要同时提供 `--allow-sudo` 和 `--focused`，并且只支持简单的 tap/keyevent 动作。不支持的类型会以 `WW021` 明确报错，而不是伪造成功。
 
 ## 退出码
 

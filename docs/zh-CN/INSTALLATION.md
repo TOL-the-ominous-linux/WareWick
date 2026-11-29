@@ -47,3 +47,13 @@ ware status
 ```
 
 当 `ware doctor` 报告缺少依赖时，请参阅 `TROUBLESHOOTING.md`。
+
+## 可选：实时输入注入
+
+实时键盘/手柄注入默认关闭，且为选择性启用：
+
+```bash
+ware keymap <app> --inject <button-id> --allow-sudo --focused
+```
+
+它需要同时提供 `--allow-sudo` 和 `--focused`，并且只支持简单的 tap/keyevent 动作。如需持续捕获主机的键盘/鼠标/手柄输入，请运行一次 `./scripts/setup_input.sh --yes`（安装 `python-evdev`、将用户加入 `input` 组、安装 uinput 的 udev 规则），注销/重新登录，然后使用 `ware keymap <app> --listen --allow-sudo --focused --timeout 30`。详情请参阅 `README.md` §5.3.1 和 `COMMANDS.md`。

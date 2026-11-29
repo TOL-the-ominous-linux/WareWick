@@ -203,6 +203,14 @@ ware keymap "Free Fire" --inject jump --allow-sudo --focused
 - 必须提供 `--allow-sudo`：没有它时，注入会因权限错误被拒绝。只会运行一条范围受限的特权命令，绝不会以 root 身份运行整个程序。
 - `--focused` 用于断言游戏窗口确实拥有焦点；没有它时，注入会被拒绝。
 - 只支持**简单的 tap/keyevent** 动作。诸如 `joystick`、`aim`、`camera`、`scroll` 和 `multi` 等控制类型会明确报出"未实现"错误，而不是假装可以工作；它们需要一个支持 `uinput` 的后端。
+- 如需持续捕获键盘/鼠标/手柄输入，请使用 evdev listener（选择性启用）：
+
+```bash
+./scripts/setup_input.sh --yes       # 一次性：python-evdev + input 用户组 + uinput 规则
+ware keymap <app> --listen --allow-sudo --focused --timeout 30
+```
+
+  主机的 `/dev/uinput` 在 Waydroid 容器内不可见，因此该 listener 会捕获主机的 evdev 事件，并通过 Waydroid 官方的 `input` 命令进行分发。它不会全局抓取（grab）输入设备，并且除非显式断言焦点，否则会忽略所有事件。运行 `setup_input.sh` 后请注销/重新登录，以使 `input` 用户组生效。
 - 不会触碰游戏内存，也没有机器人/反作弊绕过。
 
 ---

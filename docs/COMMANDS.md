@@ -24,6 +24,8 @@
 | `ware hub` | Gaming Hub GUI | ✅ |
 | `ware settings` | Settings GUI | ✅ |
 | `ware keymap <app> [--list] [--apply-preset SLUG] [--export F] [--import F]` | Key Mapping editor/profiles | ✅ |
+| `ware keymap <app> --inject <button-id> --allow-sudo --focused` | Opt-in single-action injection | ✅ |
+| `ware keymap <app> --listen --allow-sudo --focused [--timeout N]` | Opt-in evdev capture (requires `scripts/setup_input.sh` once) | ✅ |
 | `ware runtime network {status,plan,enable,disable}` | Shared LAN via macvlan→ipvlan, static IP, ping-verified | ✅ (cần `--allow-sudo`) |
 | `ware update [--source PATH] [--yes] [--no-backup]` | Overwrite installed files from source checkout | ✅ |
 | `ware backup` / `ware restore` | Advanced features | ❌ Phase 7 (`WW021`) |

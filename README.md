@@ -202,7 +202,15 @@ Guards and limits:
 
 - `--allow-sudo` is required: without it, injection is refused with a permission error. Only a scoped privileged command is run, never the whole program as root.
 - `--focused` asserts that the game window actually has focus; without it, injection is refused.
-- Only **simple tap/keyevent** actions are supported. Control types such as `joystick`, `aim`, `camera`, `scroll`, and `multi` fail loudly with a "not implemented" error instead of pretending to work; they would need a `uinput`-capable backend.
+- Only **simple tap/keyevent** actions are supported by `--inject`. Control types such as `joystick`, `aim`, `camera`, `scroll`, and `multi` fail loudly instead of pretending to work.
+- For continuous capture from keyboard/mouse/gamepad, use the evdev listener (opt-in):
+
+```bash
+./scripts/setup_input.sh --yes       # one-time: python-evdev + input group + uinput rule
+ware keymap <app> --listen --allow-sudo --focused --timeout 30
+```
+
+  The host `/dev/uinput` is not visible inside the Waydroid container, so this listener captures host evdev events and dispatches them through Waydroid's official `input` command. It does not grab input devices globally and ignores every event unless focus is explicitly asserted. Log out/in after `setup_input.sh` so the `input` group applies.
 - No game memory is touched and there is no bot/anti-cheat bypass.
 
 ---

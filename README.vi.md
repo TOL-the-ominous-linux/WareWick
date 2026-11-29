@@ -203,6 +203,14 @@ Các điều kiện bảo vệ và giới hạn:
 - Bắt buộc `--allow-sudo`: nếu thiếu, injection bị từ chối với lỗi quyền. Chỉ một lệnh có quyền ở phạm vi hẹp được chạy, không bao giờ chạy toàn bộ chương trình bằng root.
 - `--focused` xác nhận cửa sổ game thực sự đang có focus; nếu thiếu, injection bị từ chối.
 - Chỉ hỗ trợ thao tác **tap/keyevent đơn giản**. Các loại điều khiển như `joystick`, `aim`, `camera`, `scroll` và `multi` sẽ báo lỗi "not implemented" rõ ràng thay vì giả vờ hoạt động; chúng cần một backend hỗ trợ `uinput`.
+- Để ghi nhận liên tục từ bàn phím/chuột/gamepad, hãy dùng evdev listener (opt-in):
+
+```bash
+./scripts/setup_input.sh --yes       # one-time: python-evdev + input group + uinput rule
+ware keymap <app> --listen --allow-sudo --focused --timeout 30
+```
+
+  `/dev/uinput` của host không nhìn thấy được bên trong container Waydroid, nên listener này ghi nhận các sự kiện evdev từ host và chuyển chúng qua lệnh `input` chính thức của Waydroid. Nó không chiếm (grab) thiết bị đầu vào một cách toàn cục và bỏ qua mọi sự kiện trừ khi focus được xác nhận rõ ràng. Hãy đăng xuất/đăng nhập lại sau khi chạy `setup_input.sh` để nhóm `input` được áp dụng.
 - Không can thiệp vào bộ nhớ game và không có bot/anti-cheat bypass.
 
 ---

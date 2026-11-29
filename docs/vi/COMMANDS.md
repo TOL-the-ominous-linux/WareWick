@@ -24,9 +24,13 @@
 | `ware hub` | GUI Gaming Hub | ✅ |
 | `ware settings` | GUI Cài đặt | ✅ |
 | `ware keymap <app> [--list] [--apply-preset SLUG] [--export F] [--import F]` | Editor/profile Key Mapping | ✅ |
+| `ware keymap <app> --inject <button-id> --allow-sudo --focused` | Truyền đầu vào trực tiếp theo lựa chọn (chỉ tap/keyevent đơn giản; yêu cầu xác nhận focus và `--allow-sudo`) | ✅ |
+| `ware keymap <app> --listen --allow-sudo --focused [--timeout N]` | Ghi evdev theo lựa chọn qua `scripts/setup_input.sh` (không chiếm thiết bị toàn cục) | ✅ |
 | `ware runtime network {status,plan,enable,disable}` | Chia sẻ LAN qua macvlan→ipvlan, IP tĩnh, xác minh bằng ping | ✅ (cần `--allow-sudo`) |
 | `ware update [--source PATH] [--yes] [--no-backup]` | Ghi đè các file đã cài từ source checkout | ✅ |
 | `ware backup` / `ware restore` | Tính năng nâng cao | ❌ Phase 7 (`WW021`) |
+
+> Truyền đầu vào trực tiếp bằng bàn phím/gamepad là tính năng chọn tham gia và rất thận trọng: dùng lệnh `input` chính thức của Waydroid, yêu cầu cả `--allow-sudo` lẫn `--focused`, và chỉ hỗ trợ các thao tác chạm/phím (tap/keyevent) đơn giản. Các loại không được hỗ trợ sẽ báo lỗi rõ ràng với `WW021` thay vì giả vờ thành công.
 
 ## Mã exit
 

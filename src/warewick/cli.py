@@ -23,6 +23,7 @@ from .core.paths import Paths
 from .core.update_manager import UpdateManager, installed_root
 from .gaming.gamepad import GamepadManager
 from .gaming.performance import PerformanceManager
+from .keymapping.evdev_backend import EvdevInputBackend
 from .keymapping.input_manager import InputManager
 from .keymapping.injection import WaydroidShellInputBackend
 from .keymapping.mapping_manager import MappingManager
@@ -212,6 +213,8 @@ def build_parser() -> argparse.ArgumentParser:
     keymap_parser.add_argument("--inject", help="Inject one mapped button (live test)")
     keymap_parser.add_argument("--allow-sudo", action="store_true", help="Allow scoped sudo for live injection")
     keymap_parser.add_argument("--focused", action="store_true", help="Assert the game window has focus")
+    keymap_parser.add_argument("--listen", action="store_true", help="Capture host evdev input for this profile")
+    keymap_parser.add_argument("--timeout", type=int, default=30, help="Seconds to listen (default: 30)")
 
     commands.add_parser("settings", help="Open Settings GUI (Phase 4)")
 
@@ -604,6 +607,25 @@ def _cmd_keymap(ctx: Context, args: argparse.Namespace) -> int:
             raise WarewickError("invalid_input", detail="Pass an application name with --apply-preset.")
         result = manager.apply_preset(query, args.apply_preset)
         _info(f"Applied {result['game']} preset: {result['buttons']} buttons -> {result['path']}")
+        return 0
+
+    if args.listen:
+        if not query:
+            raise WarewickError("invalid_input", detail="Pass an application name with --listen.")
+        if not args.focused:
+            raise WarewickError(
+                "session_unsupported",
+                detail="Pass --focused only while the game window actually has focus.",
+            )
+        profile = manager.read_profile(query, args.profile)
+        backend = EvdevInputBackend(
+            ctx.runtime,
+            profile.get("buttons", []),
+            focus_check=lambda: True,
+            allow_privileged=args.allow_sudo,
+        )
+        count = backend.listen(timeout=args.timeout)
+        _info(f"Dispatched {count} input event(s) in {args.timeout}s.")
         return 0
 
     if args.inject:

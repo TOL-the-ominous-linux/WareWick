@@ -49,3 +49,13 @@ ware status
 (`ware runtime init` chỉ được chạy sau khi đã cài Waydroid; lệnh này có thể cần `sudo waydroid init`.)
 
 Xem `TROUBLESHOOTING.md` khi `ware doctor` báo thiếu dependency.
+
+## Tùy chọn: live input injection (truyền đầu vào trực tiếp)
+
+Live keyboard/gamepad injection bị tắt theo mặc định và chỉ là tính năng chọn tham gia (opt-in):
+
+```bash
+ware keymap <app> --inject <button-id> --allow-sudo --focused
+```
+
+Tính năng này yêu cầu cả `--allow-sudo` lẫn `--focused`, và chỉ hỗ trợ các thao tác chạm/phím (tap/keyevent) đơn giản. Để ghi nhận liên tục bàn phím/chuột/gamepad từ host, hãy chạy `./scripts/setup_input.sh --yes` một lần (cài `python-evdev`, thêm người dùng vào nhóm `input`, cài rule udev cho uinput), đăng xuất/đăng nhập lại, rồi dùng `ware keymap <app> --listen --allow-sudo --focused --timeout 30`. Xem `README.md` §5.3.1 và `COMMANDS.md` để biết chi tiết.

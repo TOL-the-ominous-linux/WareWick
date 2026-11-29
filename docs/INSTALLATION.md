@@ -47,3 +47,13 @@ ware status
 ```
 
 See `TROUBLESHOOTING.md` when `ware doctor` reports missing dependencies.
+
+## Optional: live input injection
+
+`ware keymap <app> --inject <button-id> --allow-sudo --focused` sends one mapped action through Waydroid's official input command. It requires explicit focus assertion and scoped sudo. For continuous host keyboard/mouse/gamepad capture, run `./scripts/setup_input.sh --yes` once, log out/in, then:
+
+```bash
+ware keymap <app> --listen --allow-sudo --focused --timeout 30
+```
+
+See `README.md` §5.3.1 and `COMMANDS.md` for the full guard list.

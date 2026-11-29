@@ -63,4 +63,4 @@ Live keyboard/gamepad injection is disabled by default and is opt-in only:
 ware keymap <app> --inject <button-id> --allow-sudo --focused
 ```
 
-It requires both `--allow-sudo` and `--focused`, and supports only simple tap/keyevent actions. See `README.md` §5.3.1 and `COMMANDS.md` for details.
+It requires both `--allow-sudo` and `--focused`, and supports only simple tap/keyevent actions. For continuous host keyboard/mouse/gamepad capture, run `./scripts/setup_input.sh --yes` once (installs `python-evdev`, adds the user to `input`, installs a uinput udev rule), log out/in, then use `ware keymap <app> --listen --allow-sudo --focused --timeout 30`. See `README.md` §5.3.1 and `COMMANDS.md` for details.
