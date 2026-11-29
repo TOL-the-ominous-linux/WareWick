@@ -1,5 +1,7 @@
 # WareWick
 
+[![CI](https://github.com/TOL-the-ominous-linux/WareWick/actions/workflows/ci.yml/badge.svg)](https://github.com/TOL-the-ominous-linux/WareWick/actions/workflows/ci.yml)
+
 **你的 Android。你的 Linux。你的游戏中心。**
 
 WareWick 是一个在 Linux 上管理 Android Runtime（Android 运行时）的平台。你无需直接输入 Waydroid 命令：所有操作都通过 CLI 以及一个可替换的 Runtime Backend（运行时后端）层完成。
