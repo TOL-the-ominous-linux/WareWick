@@ -140,6 +140,25 @@ class NetworkManager:
         kept = [line for line in original if not line.strip().startswith("lxc.net.0.")]
         return "\n".join([*kept, "", "# WareWick shared-LAN NIC", *self._build_nic_block(mode, interface)]) + "\n"
 
+    @staticmethod
+    def _render_nat_config(original: list[str]) -> str:
+        """Canonical Waydroid veth config, independent of backup files."""
+
+        kept = [line for line in original if not line.strip().startswith("lxc.net.0.")]
+        hwaddr = next(
+            (line.strip().split("=", 1)[1].strip() for line in original if "lxc.net.0.hwaddr" in line),
+            "00:16:3e:f9:d3:03",
+        )
+        nat_block = [
+            "lxc.net.0.type = veth",
+            "lxc.net.0.flags = up",
+            "lxc.net.0.link = waydroid0",
+            "lxc.net.0.name = eth0",
+            f"lxc.net.0.hwaddr = {hwaddr}",
+            "lxc.net.0.mtu = 1500",
+        ]
+        return "\n".join([*kept, "", "# Waydroid default NAT NIC", *nat_block]) + "\n"
+
     def _backup(self, stamp: str) -> Path:
         self.backup_dir.mkdir(parents=True, exist_ok=True)
         target = self.backup_dir / f"waydroid-network-{stamp}.conf"
@@ -447,14 +466,13 @@ class NetworkManager:
             raise WarewickError(
                 "permission_denied", detail="Add --allow-sudo to restore the NAT networking config."
             )
-        backups = sorted(self.backup_dir.glob("waydroid-network-*.conf"))
-        if not backups:
-            raise WarewickError("invalid_input", detail="No saved NAT config found to restore.")
         shim_state = self._load_state()
         self._teardown_host_shim(shim_state)
-        source = backups[-1]
+        original: list[str] = []
+        if self.config_path.is_file():
+            original = self.config_path.read_text(encoding="utf-8", errors="replace").splitlines()
         self._stop_runtime()
-        self._write_config(source.read_text(encoding="utf-8"))
+        self._write_config(self._render_nat_config(original))
         self._start_runtime()
         self._clear_state()
-        return {"status": "disabled", "restored_from": str(source)}
+        return {"status": "disabled", "mode": "nat", "config": str(self.config_path)}

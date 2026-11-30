@@ -57,6 +57,28 @@ WareWick 有意避免使用 root。请执行错误消息中所示的那一步具
 
 当前 image 是 vanilla。运行 `ware install google.play`；它会打印确切的特权命令，并且只有在 `--allow-sudo` 下才会执行。Play Protect 认证由 Google 在登录后显示。WareWick 绝不绕过它。
 
+## Android 没有 IP / Google Play 提示“无网络”
+
+在此主机上，UFW 一直在 `waydroid0` 上阻止 Waydroid 的 DHCP/DNS 流量。检查：
+
+```bash
+waydroid status
+sudo waydroid shell ifconfig eth0
+cat /var/lib/misc/dnsmasq.waydroid0.leases
+```
+
+如果 `eth0` 没有 IPv4 且 lease 文件为空，请允许 Waydroid 通过 UFW：
+
+```bash
+sudo ufw allow in on waydroid0 to any port 67 proto udp
+sudo ufw allow in on waydroid0 to any port 53
+sudo ufw route allow in on waydroid0
+sudo ufw route allow out on waydroid0
+sudo waydroid container restart
+```
+
+然后在 Android 内确认 `ping google.com`。WareWick 不会禁用 UFW；它只记录具有特定范围的规则。如果你需要 LAN IP 而不是 NAT，请使用 `ware runtime network enable`，但请注意此 image 中的 Android 13 无法从当前基于 shell 的静态 IP 路径获取 DNS —— 建议为 Google 登录使用 NAT。
+
 ## 共享 LAN 失败并报 `WW016`
 
 Macvlan 通常在 Wi-Fi 上失败，因为 AP 拒绝第二个 MAC 地址。WareWick 会自动回退到 `ipvlan l2`。如果两者都失败，它会恢复已保存的 NAT 配置并报告确切原因。可用以下命令验证：

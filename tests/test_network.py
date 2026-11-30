@@ -46,6 +46,13 @@ class NetworkManagerTests(unittest.TestCase):
         self.assertIn("lxc.net.0.link = wlan0", text)
         self.assertNotIn("waydroid0", text)
 
+    def test_render_nat_config(self) -> None:
+        shared = self.manager._render_config(BASE_CONFIG.splitlines(), "ipvlan", "wlan0")
+        restored = self.manager._render_nat_config(shared.splitlines())
+        self.assertIn("lxc.net.0.type = veth", restored)
+        self.assertIn("lxc.net.0.link = waydroid0", restored)
+        self.assertNotIn("ipvlan", restored)
+
     def test_enable_requires_sudo_opt_in(self) -> None:
         with self.assertRaises(WarewickError) as context:
             self.manager.enable(interface="wlan0", mode="macvlan", yes=True)

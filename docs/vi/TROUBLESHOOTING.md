@@ -57,6 +57,28 @@ WareWick cố tình tránh chạy bằng root. Hãy thực hiện đúng bước
 
 Image đang dùng là VANILLA. Chạy `ware install google.play`; lệnh sẽ in đúng lệnh cần quyền và chỉ tự chạy khi có `--allow-sudo`. Chứng nhận Play Protect do Google hiển thị sau khi đăng nhập. WareWick không bao giờ bỏ qua việc xác thực này.
 
+## Android không có IP / Google Play báo "không có mạng"
+
+Trên host này, UFW đang chặn lưu lượng DHCP/DNS của Waydroid trên `waydroid0`. Kiểm tra:
+
+```bash
+waydroid status
+sudo waydroid shell ifconfig eth0
+cat /var/lib/misc/dnsmasq.waydroid0.leases
+```
+
+Nếu `eth0` không có IPv4 và file lease rỗng, hãy cho phép Waydroid đi qua UFW:
+
+```bash
+sudo ufw allow in on waydroid0 to any port 67 proto udp
+sudo ufw allow in on waydroid0 to any port 53
+sudo ufw route allow in on waydroid0
+sudo ufw route allow out on waydroid0
+sudo waydroid container restart
+```
+
+Sau đó xác nhận `ping google.com` bên trong Android. WareWick không tắt UFW; nó chỉ ghi lại các rule có phạm vi cụ thể. Nếu bạn cần IP LAN thay vì NAT, hãy dùng `ware runtime network enable`, nhưng lưu ý Android 13 trong image này không thể lấy DNS từ đường dẫn IP tĩnh dựa trên shell hiện tại — NAT được khuyến nghị để đăng nhập Google.
+
 ## Chia sẻ LAN thất bại với `WW016`
 
 Macvlan thường thất bại trên Wi-Fi vì AP từ chối địa chỉ MAC thứ hai. WareWick tự động chuyển sang `ipvlan l2`. Nếu cả hai đều thất bại, WareWick sẽ khôi phục cấu hình NAT đã lưu và báo đúng lý do. Xác minh bằng:

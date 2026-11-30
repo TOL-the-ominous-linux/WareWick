@@ -57,6 +57,28 @@ The target was outside `~/.warewick/apps/<slug>` or was a symlink. This is a saf
 
 The active image is vanilla. Run `ware install google.play`; it prints the exact privileged command and only runs it with `--allow-sudo`. Play Protect certification is shown by Google after sign-in. WareWick never bypasses it.
 
+## Android has no IP / Google Play says "no network"
+
+On this host UFW was blocking Waydroid's DHCP/DNS traffic on `waydroid0`. Check:
+
+```bash
+waydroid status
+sudo waydroid shell ifconfig eth0
+cat /var/lib/misc/dnsmasq.waydroid0.leases
+```
+
+If `eth0` has no IPv4 and the lease file is empty, allow Waydroid through UFW:
+
+```bash
+sudo ufw allow in on waydroid0 to any port 67 proto udp
+sudo ufw allow in on waydroid0 to any port 53
+sudo ufw route allow in on waydroid0
+sudo ufw route allow out on waydroid0
+sudo waydroid container restart
+```
+
+Then confirm `ping google.com` inside Android. WareWick does not disable UFW; it only documents the scoped rules. If you need a LAN IP instead of NAT, use `ware runtime network enable`, but note Android 13 in this image cannot take DNS from the current shell-based static-IP path — NAT is recommended for Google sign-in.
+
 ## Shared LAN fails with `WW016`
 
 Macvlan usually fails on Wi-Fi because the AP rejects a second MAC address. WareWick automatically falls back to `ipvlan l2`. If both fail, it restores the saved NAT config and reports the exact reason. Verify with:
