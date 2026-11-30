@@ -47,12 +47,13 @@ class FullRemovalManager:
         runtime: RuntimeManager,
         *,
         install_dir: Optional[Path] = None,
+        cli_link: Optional[Path] = None,
     ) -> None:
         self.paths = paths
         self.database = database
         self.runtime = runtime
         self.install_dir = Path(install_dir) if install_dir else installed_root()
-        self.cli_link = Path.home() / ".local" / "bin" / "ware"
+        self.cli_link = Path(cli_link) if cli_link else Path.home() / ".local" / "bin" / "ware"
         self.apps_manager = UninstallManager(paths, database, runtime)
         self.library = Library(paths, database)
 

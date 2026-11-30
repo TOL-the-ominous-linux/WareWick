@@ -37,7 +37,11 @@ class FullRemovalTests(unittest.TestCase):
         self.runtime = MagicMock()
         self.runtime.active.list_apps.return_value = []
         self.manager = FullRemovalManager(
-            self.paths, self.database, self.runtime, install_dir=self.install_dir
+            self.paths,
+            self.database,
+            self.runtime,
+            install_dir=self.install_dir,
+            cli_link=self.cli_link,
         )
 
     def test_plan_keeps_waydroid_by_default(self) -> None:
