@@ -18,6 +18,7 @@
 | `ware run <app>` | Chạy app đã đăng ký | ✅ |
 | `ware uninstall <app> [--keep-data] [--keep-backups] [--keep-keymap] [--allow-sudo] [--yes]` | Gỡ cài đặt an toàn | ✅ |
 | `ware unistall <app>` | Bí danh (alias) của lệnh uninstall | ✅ |
+| `ware unistall -all [--dry-run] [--allow-sudo] [--yes] [-waydroid]` | Gỡ toàn bộ app, file của WareWick và CLI; Waydroid được giữ trừ khi dùng `-waydroid` | ✅ |
 | `ware search <app> [--allow-sudo]` | Mở tìm kiếm trên Google Play (không scrape) | ✅ |
 | `ware install google.play [--yes] [--allow-sudo]` | Chuyển sang image GAPPS có hướng dẫn | ✅ |
 | `ware install path <app>` / `ware install play <app>` | Mở Store, phát hiện cài đặt thật, đăng ký | ✅ |

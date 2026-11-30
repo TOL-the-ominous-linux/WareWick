@@ -18,6 +18,7 @@
 | `ware run <app>` | Launch registered app | ✅ |
 | `ware uninstall <app> [--keep-data] [--keep-backups] [--keep-keymap] [--allow-sudo] [--yes]` | Safe uninstall | ✅ |
 | `ware unistall <app>` | Alias of uninstall | ✅ |
+| `ware unistall -all [--dry-run] [--allow-sudo] [--yes] [-waydroid]` | Remove all apps + WareWick files; keep Waydroid unless `-waydroid` | ✅ |
 | `ware search <app> [--allow-sudo]` | Open Google Play search (no scraping) | ✅ |
 | `ware install google.play [--yes] [--allow-sudo]` | Guided GAPPS image switch | ✅ |
 | `ware install path <app>` / `ware install play <app>` | Open Store, detect real install, register | ✅ |

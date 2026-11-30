@@ -20,6 +20,7 @@ from .core.database import Database
 from .core.errors import WarewickError
 from .core.logger import get_logger, log_file_for, setup_logging
 from .core.paths import Paths
+from .core.removal import FullRemovalManager
 from .core.update_manager import UpdateManager, installed_root
 from .gaming.gamepad import GamepadManager
 from .gaming.performance import PerformanceManager
@@ -156,7 +157,16 @@ def build_parser() -> argparse.ArgumentParser:
         "uninstall", aliases=["unistall"], help="Uninstall an application and clean its managed files"
     )
     uninstall_parser.set_defaults(command="uninstall")
-    uninstall_parser.add_argument("app", nargs="+", help="Application name")
+    uninstall_parser.add_argument("app", nargs="*", help="Application name")
+    uninstall_parser.add_argument(
+        "-all", "--all", dest="remove_all", action="store_true",
+        help="Remove all managed apps, WareWick files and CLI symlink",
+    )
+    uninstall_parser.add_argument(
+        "-waydroid", "--waydroid", action="store_true",
+        help="With --all, also remove Waydroid and binder packages",
+    )
+    uninstall_parser.add_argument("--dry-run", action="store_true", help="Print the full-removal plan only")
     uninstall_parser.add_argument("--keep-data", action="store_true", help="Keep Android app data if backend supports it")
     uninstall_parser.add_argument("--keep-backups", action="store_true", help="Keep managed backups")
     uninstall_parser.add_argument("--keep-keymap", action="store_true", help="Keep keymap profiles")
@@ -724,6 +734,40 @@ def _cmd_run(ctx: Context, args: argparse.Namespace) -> int:
 
 
 def _cmd_uninstall(ctx: Context, args: argparse.Namespace) -> int:
+    if args.waydroid and not args.remove_all:
+        raise WarewickError("invalid_input", detail="--waydroid must be used together with --all/-all.")
+
+    if args.remove_all:
+        if args.app:
+            raise WarewickError("invalid_input", detail="Do not pass an app name with --all.")
+        remover = FullRemovalManager(ctx.paths, ctx.database, ctx.runtime)
+        plan = remover.plan(include_waydroid=args.waydroid)
+        result = remover.execute(
+            plan,
+            yes=args.yes,
+            allow_privileged=args.allow_sudo,
+            dry_run=args.dry_run,
+        )
+        if result.get("status") == "planned":
+            for action in result["actions"]:
+                _info(f"  - {action}")
+            return 0
+        if result.get("status") == "cancelled":
+            _info("Full removal cancelled.")
+            return 0
+        _info(
+            f"Removed {result['removed_apps']} app(s), program={result['removed_program']}, "
+            f"data={result['removed_data']}, cli={result['removed_cli_link']}."
+        )
+        if result["waydroid_removed"]:
+            _info(f"Waydroid removed: {', '.join(result['waydroid_removed'])}")
+        else:
+            _info("Waydroid was kept.")
+        return 0
+
+    if not args.app:
+        raise WarewickError("invalid_input", detail="Pass an application name, or use --all.")
+
     manager = UninstallManager(ctx.paths, ctx.database, ctx.runtime)
     plan = manager.plan(
         _words(args.app),

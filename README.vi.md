@@ -211,6 +211,19 @@ ware keymap <app> --listen --allow-sudo --focused --timeout 30
 ```
 
   `/dev/uinput` của host không nhìn thấy được bên trong container Waydroid, nên listener này ghi nhận các sự kiện evdev từ host và chuyển chúng qua lệnh `input` chính thức của Waydroid. Nó không chiếm (grab) thiết bị đầu vào một cách toàn cục và bỏ qua mọi sự kiện trừ khi focus được xác nhận rõ ràng. Hãy đăng xuất/đăng nhập lại sau khi chạy `setup_input.sh` để nhóm `input` được áp dụng.
+
+Trình tự thực tế:
+
+```bash
+kosudo                                             # thông tin sudo tạm thời cho các lệnh có phạm vi hẹp
+ware keymap "Free Fire" --apply-preset freefire    # đăng ký một profile trước
+ware keymap "Free Fire" --listen --allow-sudo --focused --timeout 30
+```
+
+- Chạy lệnh cuối **khi cửa sổ game đang có focus**. Nhấn Ctrl-C để dừng sớm.
+- `--focused` là một khẳng định (assertion), không phải công cụ dò phát hiện: đừng truyền nó khi cửa sổ khác đang có focus.
+- Các phím được ánh xạ gửi `keyevent`; WASD di chuyển joystick ảo với các độ lệch nhỏ; nút chuột trở thành thao tác chạm (tap); các trục tuyệt đối của gamepad di chuyển vị trí joystick.
+- Ngắm/điều khiển camera analog và mouse-look thật sự không được hỗ trợ bởi đường đầu ra này; WareWick báo rõ các trường hợp đó thay vì giả vờ hỗ trợ.
 - Không can thiệp vào bộ nhớ game và không có bot/anti-cheat bypass.
 
 ---
@@ -268,6 +281,17 @@ ware unistall "Demo Game"       # compatibility alias
 Nếu Waydroid không xóa được package bằng lệnh user-level, WareWick sẽ báo `WW015` kèm lệnh cụ thể. Chỉ khi bạn chủ động thêm `--allow-sudo`, WareWick mới chạy đúng một lệnh có quyền: `sudo waydroid shell pm uninstall <package>`. Sudo không bao giờ được áp dụng cho toàn bộ chương trình.
 
 `ware uninstall` hiển thị plan: package nào sẽ bị xóa, thư mục WareWick nào sẽ bị xóa và dữ liệu nào được giữ lại. Bắt buộc xác nhận. WareWick chỉ xóa bên trong `~/.warewick/apps/<slug>`; nó không bao giờ xóa thư mục tùy ý hay symlink.
+
+### 7.1 Gỡ bỏ hoàn toàn
+
+```bash
+ware unistall -all --dry-run                       # chỉ hiển thị plan
+kosudo                                             # thông tin sudo tạm thời
+ware unistall -all --allow-sudo --yes              # gỡ mọi thứ trừ Waydroid
+ware unistall -all -waydroid --allow-sudo --yes    # cũng gỡ Waydroid + module binder
+```
+
+Lệnh này gỡ tất cả các app Android được quản lý, `~/.warewick`, các file chương trình đã cài và `~/.local/bin/ware`. Waydroid được **giữ lại theo mặc định**; `-waydroid` còn chạy lệnh `pacman -Rns` có phạm vi hẹp cho `waydroid`/`binder_linux-dkms-git` và xóa dữ liệu hệ thống/người dùng của Waydroid. Lệnh từ chối chạy từ một source checkout (hãy dùng `./uninstall.sh` ở đó) và xác thực từng đường dẫn trước khi xóa. Rule udev của WareWick bị gỡ, nhưng tư cách thành viên nhóm Linux (`input`) vẫn còn cho đến khi bạn đăng xuất/đăng nhập lại hoặc quản trị viên gỡ bỏ nó.
 
 ---
 

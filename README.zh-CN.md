@@ -211,6 +211,19 @@ ware keymap <app> --listen --allow-sudo --focused --timeout 30
 ```
 
   主机的 `/dev/uinput` 在 Waydroid 容器内不可见，因此该 listener 会捕获主机的 evdev 事件，并通过 Waydroid 官方的 `input` 命令进行分发。它不会全局抓取（grab）输入设备，并且除非显式断言焦点，否则会忽略所有事件。运行 `setup_input.sh` 后请注销/重新登录，以使 `input` 用户组生效。
+
+实际操作流程：
+
+```bash
+kosudo                                             # 为范围受限的命令提供临时 sudo 凭据
+ware keymap "Free Fire" --apply-preset freefire    # 先注册一个配置
+ware keymap "Free Fire" --listen --allow-sudo --focused --timeout 30
+```
+
+- **在游戏窗口拥有焦点时**运行最后一条命令。按 Ctrl-C 可提前停止。
+- `--focused` 是一个断言（assertion），而非检测器：当其他窗口拥有焦点时不要传入它。
+- 映射的按键会发送 `keyevent`；WASD 以较小的偏移量移动虚拟摇杆；鼠标按钮变为 tap 动作；手柄的绝对轴会移动摇杆位置。
+- 此输出路径不支持模拟摇杆的瞄准/视角（analog aim/camera）以及真正的鼠标视角（mouse-look）；WareWick 会如实报告这些情况，而不是伪造支持。
 - 不会触碰游戏内存，也没有机器人/反作弊绕过。
 
 ---
@@ -268,6 +281,17 @@ ware unistall "Demo Game"       # 兼容性别名
 如果 Waydroid 无法通过用户级命令删除 package，WareWick 会报出 `WW015` 并附上具体命令。只有当你显式添加 `--allow-sudo` 时，WareWick 才会执行恰好一条特权命令：`sudo waydroid shell pm uninstall <package>`。Sudo 绝不会作用于整个程序。
 
 `ware uninstall` 会显示计划：将移除哪个 package、将删除哪个 WareWick 目录、将保留哪些数据。需要确认。WareWick 只删除 `~/.warewick/apps/<slug>` 内的内容；绝不删除任意目录或符号链接。
+
+### 7.1 完整移除
+
+```bash
+ware unistall -all --dry-run                       # 仅显示计划
+kosudo                                             # 临时 sudo 凭据
+ware unistall -all --allow-sudo --yes              # 移除除 Waydroid 之外的所有内容
+ware unistall -all -waydroid --allow-sudo --yes    # 同时移除 Waydroid + binder 模块
+```
+
+此命令会移除所有受管理的 Android 应用、`~/.warewick`、已安装的程序文件以及 `~/.local/bin/ware`。Waydroid 默认**保留**；`-waydroid` 还会针对 `waydroid`/`binder_linux-dkms-git` 运行范围受限的 `pacman -Rns`，并删除 Waydroid 的系统/用户数据。该命令拒绝从源码检出中运行（请在其中使用 `./uninstall.sh`），并在删除前验证每个路径。WareWick 的 udev 规则会被移除，但 Linux 用户组资格（`input`）仍然存在，直到你注销/重新登录或由管理员移除。
 
 ---
 

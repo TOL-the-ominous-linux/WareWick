@@ -18,6 +18,7 @@
 | `ware run <app>` | 启动已注册的应用 | ✅ |
 | `ware uninstall <app> [--keep-data] [--keep-backups] [--keep-keymap] [--allow-sudo] [--yes]` | 安全卸载 | ✅ |
 | `ware unistall <app>` | uninstall 的别名 | ✅ |
+| `ware unistall -all [--dry-run] [--allow-sudo] [--yes] [-waydroid]` | 移除所有应用、WareWick 文件和 CLI；除非使用 `-waydroid`，否则保留 Waydroid | ✅ |
 | `ware search <app> [--allow-sudo]` | 打开 Google Play 搜索（不抓取） | ✅ |
 | `ware install google.play [--yes] [--allow-sudo]` | 引导式切换 GAPPS image | ✅ |
 | `ware install path <app>` / `ware install play <app>` | 打开 Store、检测真实安装、注册 | ✅ |

@@ -211,6 +211,19 @@ ware keymap <app> --listen --allow-sudo --focused --timeout 30
 ```
 
   The host `/dev/uinput` is not visible inside the Waydroid container, so this listener captures host evdev events and dispatches them through Waydroid's official `input` command. It does not grab input devices globally and ignores every event unless focus is explicitly asserted. Log out/in after `setup_input.sh` so the `input` group applies.
+
+Practical sequence:
+
+```bash
+kosudo                                             # temporary sudo credential for scoped commands
+ware keymap "Free Fire" --apply-preset freefire    # register a profile first
+ware keymap "Free Fire" --listen --allow-sudo --focused --timeout 30
+```
+
+- Run the last command **while the game window has focus**. Press Ctrl-C to stop early.
+- `--focused` is an assertion, not a detector: do not pass it when another window has focus.
+- Mapped keys send `keyevent`; WASD moves the virtual joystick by small offsets; mouse buttons become tap actions; gamepad absolute axes move the joystick position.
+- Analog aim/camera and true mouse-look are not supported by this output path; WareWick reports them instead of faking them.
 - No game memory is touched and there is no bot/anti-cheat bypass.
 
 ---
@@ -268,6 +281,17 @@ ware unistall "Demo Game"       # compatibility alias
 If Waydroid cannot remove the package with a user-level command, WareWick reports `WW015` together with the specific command. Only when you explicitly add `--allow-sudo` will WareWick run exactly one privileged command: `sudo waydroid shell pm uninstall <package>`. Sudo is never applied to the whole program.
 
 `ware uninstall` shows a plan: which package will be removed, which WareWick directory will be deleted, and which data will be kept. Confirmation is required. WareWick only deletes inside `~/.warewick/apps/<slug>`; it never deletes arbitrary directories or symlinks.
+
+### 7.1 Full removal
+
+```bash
+ware unistall -all --dry-run                       # show the plan only
+kosudo                                             # temporary sudo credential
+ware unistall -all --allow-sudo --yes              # remove everything except Waydroid
+ware unistall -all -waydroid --allow-sudo --yes    # also remove Waydroid + binder module
+```
+
+This removes all managed Android apps, `~/.warewick`, the installed program files and `~/.local/bin/ware`. Waydroid is **kept by default**; `-waydroid` additionally runs scoped `pacman -Rns` for `waydroid`/`binder_linux-dkms-git` and deletes Waydroid system/user data. The command refuses to run from a source checkout (use `./uninstall.sh` there) and validates every path before deletion. WareWick's udev rule is removed, but Linux group membership (`input`) remains until you log out/in or an administrator removes it.
 
 ---
 
