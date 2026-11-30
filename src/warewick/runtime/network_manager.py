@@ -363,9 +363,20 @@ class NetworkManager:
                     key: state[key]
                     for key in ("mode", "interface", "shim_ip", "android_ip", "host_ip")
                 })
-                if self._host_reaches(str(state.get("android_ip", ""))):
+                # The container starts fresh after a reboot/host restart and no
+                # longer has the static IP we configured earlier.
+                self._configure_android_static(
+                    str(state.get("android_ip", "")), str(state.get("gateway", ""))
+                )
+                if (
+                    self._host_reaches(str(state.get("android_ip", "")))
+                    and self._android_reaches(str(state.get("host_ip", "")))
+                ):
                     return {"status": "enabled", **state}
-                raise WarewickError("session_unsupported", detail="Host shim was recreated but cannot reach Android.")
+                raise WarewickError(
+                    "session_unsupported",
+                    detail="Shared-LAN shim restored but host<->Android communication failed.",
+                )
 
         detail = "\n".join(f"  - {step}" for step in plan.steps)
         if not confirm(f"Switch Android Runtime to shared LAN?\n{detail}", assume_yes=yes):
