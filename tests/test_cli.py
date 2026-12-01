@@ -85,19 +85,35 @@ class CliTests(unittest.TestCase):
             adb=True,
             shell=False,
             no_start=False,
-            command=["id"],
+            and_command=["id"],
         )
         ctx = MagicMock()
         ctx.runtime.status.return_value = RuntimeStatus(RuntimeState.RUNNING, "waydroid")
         paths = {"waydroid": "/usr/bin/waydroid", "adb": "/usr/bin/adb"}
         with patch.object(cli.shutil, "which", side_effect=lambda name: paths.get(name)), patch.object(
-            cli.subprocess, "run", return_value=MagicMock(returncode=0)
+            cli.subprocess, "run", return_value=MagicMock(returncode=0, stdout="device", stderr="")
         ) as run:
             code = cli._cmd_connect(ctx, args)
         self.assertEqual(code, 0)
         commands = [call.args[0] for call in run.call_args_list]
         self.assertIn(["/usr/bin/waydroid", "adb", "connect"], commands)
         self.assertIn(["adb", "shell", "--", "id"], commands)
+
+    def test_execute_routes_connect_with_optional_command(self) -> None:
+        import argparse
+
+        ctx = MagicMock()
+        args = argparse.Namespace(
+            command="connect",
+            android_root=True,
+            adb=True,
+            shell=False,
+            no_start=False,
+            and_command=[],
+        )
+        with patch.object(cli, "_cmd_connect", return_value=0) as connect:
+            self.assertEqual(cli.execute(args, ctx), 0)
+        connect.assert_called_once_with(ctx, args)
 
     def test_uninstall_alias_resolves(self) -> None:
         code, _, err = self.run_cli("unistall", "does-not-exist")

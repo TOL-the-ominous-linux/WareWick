@@ -169,7 +169,7 @@ def build_parser() -> argparse.ArgumentParser:
     connect_parser.add_argument("--adb", action="store_true", help="Use ADB (default; requires android-tools)")
     connect_parser.add_argument("--shell", action="store_true", help="Use scoped sudo waydroid shell instead of ADB")
     connect_parser.add_argument("--no-start", action="store_true", help="Do not auto-start the Runtime")
-    connect_parser.add_argument("command", nargs="*", help="Optional command to run once inside Android")
+    connect_parser.add_argument("and_command", nargs="*", help="Optional command to run once inside Android")
 
     uninstall_parser = commands.add_parser(
         "uninstall", aliases=["unistall"], help="Uninstall an application and clean its managed files"
@@ -772,7 +772,7 @@ def _cmd_connect(ctx: Context, args: argparse.Namespace) -> int:
         _info("Runtime is not running; starting it before connecting...")
         status = ctx.runtime.start()
 
-    command = list(args.command or [])
+    command = list(getattr(args, "and_command", []) or [])
     waydroid = shutil.which("waydroid") or "waydroid"
     adb = shutil.which("adb")
 
@@ -801,6 +801,11 @@ def _cmd_connect(ctx: Context, args: argparse.Namespace) -> int:
         "If Android shows an 'Allow USB debugging' / trust-device prompt, tap Allow. "
         "This connects host PC to Waydroid, not a physical USB cable."
     )
+    state_result = subprocess.run(["adb", "get-state"], capture_output=True, text=True, check=False)
+    adb_state = (state_result.stdout + state_result.stderr).strip().lower()
+    if adb_state != "device":
+        _info(f"ADB state is '{adb_state or 'unknown'}'. Tap Allow on Android, then re-run this command.")
+        return 1
     if args.android_root:
         root_result = subprocess.run(["adb", "root"], check=False)
         if root_result.returncode != 0:
