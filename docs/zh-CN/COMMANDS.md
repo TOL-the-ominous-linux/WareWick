@@ -7,6 +7,9 @@
 | `ware list` | 列出程序库中的应用以及 Runtime 是否存在 | ✅ |
 | `ware status` | 真实的 Runtime 状态 | ✅ |
 | `ware start` / `stop` / `restart` | 生命周期管理 | ✅ |
+| `ware start -r` / `ware start -root` | 启动 Runtime 后，通过主机上的 `sudo waydroid shell` 打开 Android-root shell；显式选择启用（explicit opt-in）；不存储任何密码 | ✅ |
+| `ware runtime start -r` / `ware runtime start -root` | 与上面相同：启动 Runtime 后，通过主机上的 `sudo waydroid shell` 打开 Android-root shell；显式选择启用；不存储任何密码 | ✅ |
+| `ware -r` / `ware -root` | `ware start -r` 的便捷别名；启动 Runtime 后，通过主机上的 `sudo waydroid shell` 打开 Android-root shell；显式选择启用；不存储任何密码 | ✅ |
 | `ware doctor` | 只读诊断 | ✅ |
 | `ware performance` | 实时 CPU/RAM/GPU/存储指标（不伪造 FPS） | ✅ |
 | `ware gamepad` | 检测主机手柄（不做注入） | ✅ |

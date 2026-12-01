@@ -7,6 +7,9 @@
 | `ware list` | Liệt kê app trong thư viện và sự hiện diện của Runtime | ✅ |
 | `ware status` | Trạng thái Runtime thực tế | ✅ |
 | `ware start` / `stop` / `restart` | Vòng đời (lifecycle) | ✅ |
+| `ware start -r` / `ware start -root` | Khởi động Runtime rồi mở Android-root shell qua `sudo waydroid shell` trên host; explicit opt-in (chỉ bật khi chủ động chọn); không lưu mật khẩu nào | ✅ |
+| `ware runtime start -r` / `ware runtime start -root` | Giống hệt như trên: khởi động Runtime rồi mở Android-root shell qua `sudo waydroid shell` trên host; explicit opt-in; không lưu mật khẩu nào | ✅ |
+| `ware -r` / `ware -root` | Bí danh tiện lợi cho `ware start -r`; khởi động Runtime rồi mở Android-root shell qua `sudo waydroid shell` trên host; explicit opt-in; không lưu mật khẩu nào | ✅ |
 | `ware doctor` | Chẩn đoán chỉ đọc (read-only) | ✅ |
 | `ware performance` | Chỉ số CPU/RAM/GPU/storage theo thời gian thực (không có FPS giả) | ✅ |
 | `ware gamepad` | Phát hiện gamepad trên host (không injection) | ✅ |

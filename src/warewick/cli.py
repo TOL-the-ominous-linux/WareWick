@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -107,7 +109,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     commands.add_parser("status", help="Show Android Runtime status")
 
-    commands.add_parser("start", help="Start Android Runtime")
+    start_parser = commands.add_parser("start", help="Start Android Runtime")
+    start_parser.add_argument(
+        "-r", "-root", "--root", dest="android_root", action="store_true",
+        help="After starting, open an Android-root shell (explicit opt-in)",
+    )
 
     commands.add_parser("stop", help="Stop Android Runtime safely")
 
@@ -190,7 +196,11 @@ def build_parser() -> argparse.ArgumentParser:
     runtime_actions.add_parser("status", help="Show Runtime status")
     runtime_actions.add_parser("install", help="Show how to install the Runtime (no silent sudo)")
     runtime_actions.add_parser("init", help="Initialize Runtime image")
-    runtime_actions.add_parser("start", help="Start Runtime")
+    runtime_start = runtime_actions.add_parser("start", help="Start Runtime")
+    runtime_start.add_argument(
+        "-r", "-root", "--root", dest="android_root", action="store_true",
+        help="After starting, open an Android-root shell (explicit opt-in)",
+    )
     runtime_actions.add_parser("stop", help="Stop Runtime")
     runtime_actions.add_parser("restart", help="Restart Runtime")
     runtime_actions.add_parser("backends", help="List available backends")
@@ -313,7 +323,14 @@ def _print_runtime_status(ctx: Context) -> int:
     return 0
 
 
-def _cmd_start(ctx: Context) -> int:
+def _open_android_root_shell(ctx: Context) -> int:
+    waydroid = shutil.which("waydroid") or "waydroid"
+    _info("Opening Android-root shell via scoped sudo. No password is stored by WareWick.")
+    completed = subprocess.run(["sudo", waydroid, "shell"], check=False)
+    return int(completed.returncode)
+
+
+def _cmd_start(ctx: Context, args: Optional[argparse.Namespace] = None) -> int:
     status = ctx.runtime.start()
     ctx.database.set_runtime_info(
         backend=status.backend,
@@ -321,6 +338,8 @@ def _cmd_start(ctx: Context) -> int:
         last_started=utcnow_iso(),
     )
     _info(f"Runtime started: {status.state.value}")
+    if args is not None and bool(getattr(args, "android_root", False)):
+        return _open_android_root_shell(ctx)
     return 0
 
 
@@ -807,7 +826,7 @@ def _cmd_runtime(ctx: Context, args: argparse.Namespace) -> int:
         _info("Runtime initialized.")
         return 0
     if action == "start":
-        return _cmd_start(ctx)
+        return _cmd_start(ctx, args)
     if action == "stop":
         return _cmd_stop(ctx)
     if action == "restart":
@@ -822,7 +841,7 @@ def execute(args: argparse.Namespace, ctx: Context) -> int:
     if command == "status":
         return _print_runtime_status(ctx)
     if command == "start":
-        return _cmd_start(ctx)
+        return _cmd_start(ctx, args)
     if command == "stop":
         return _cmd_stop(ctx)
     if command == "restart":
@@ -877,6 +896,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if not arguments:
         parser.print_help()
         return 0
+    if arguments == ["-r"] or arguments == ["-root"]:
+        arguments = ["start", "-r"]
 
     try:
         args = parser.parse_args(arguments)

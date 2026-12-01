@@ -64,6 +64,17 @@ class CliTests(unittest.TestCase):
         self.assertIn("Opened Google Play search", out)
         self.assertIn("unofficial API", out)
 
+    def test_start_android_root_flag_opens_root_shell(self) -> None:
+        import argparse
+
+        args = argparse.Namespace(android_root=True)
+        ctx = MagicMock()
+        ctx.runtime.start.return_value = MagicMock(backend="waydroid", state=MagicMock(value="RUNNING"))
+        with patch.object(cli, "_open_android_root_shell", return_value=0) as open_shell:
+            code = cli._cmd_start(ctx, args)
+        self.assertEqual(code, 0)
+        open_shell.assert_called_once_with(ctx)
+
     def test_uninstall_alias_resolves(self) -> None:
         code, _, err = self.run_cli("unistall", "does-not-exist")
         self.assertEqual(code, 3)

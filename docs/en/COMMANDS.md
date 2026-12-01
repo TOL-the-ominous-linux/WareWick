@@ -7,6 +7,9 @@
 | `ware list` | List library apps and Runtime presence | ✅ |
 | `ware status` | Actual Runtime state | ✅ |
 | `ware start` / `stop` / `restart` | Lifecycle | ✅ |
+| `ware start -r` / `ware start -root` | Start Runtime then open Android-root shell (host `sudo waydroid shell`, explicit opt-in) | ✅ |
+| `ware runtime start -r` / `ware runtime start -root` | Same as above | ✅ |
+| `ware -r` / `ware -root` | Convenience alias for `ware start -r` | ✅ |
 | `ware doctor` | Read-only diagnostics | ✅ |
 | `ware performance` | Live CPU/RAM/GPU/storage metrics (no fake FPS) | ✅ |
 | `ware gamepad` | Detect host gamepads (detection only; no injection) | ✅ |
