@@ -30,7 +30,7 @@
 | `ware keymap <app> [--list] [--apply-preset SLUG] [--export F] [--import F]` | Key Mapping 编辑器/配置 | ✅ |
 | `ware keymap <app> --inject <button-id> --allow-sudo --focused` | 选择性实时注入（仅限简单 tap/keyevent；需要焦点断言和 `--allow-sudo`） | ✅ |
 | `ware keymap <app> --listen --allow-sudo --focused [--timeout N]` | 通过 `scripts/setup_input.sh` 进行选择性 evdev 捕获（不全局抓取设备） | ✅ |
-| `ware connect [-r\|-root] [--adb\|--shell] [--no-start] [command...]` | 连接到 Android VM；可用时使用 ADB，否则使用 `sudo waydroid shell`；运行可选的一次性命令；`-r`/`-root` 请求 Android-root shell；`--adb` 需要 `android-tools`；`--shell` 强制使用 `waydroid shell`；`--no-start` 不自动启动 | ✅ |
+| `ware connect [-r\|-root] [--adb\|--shell] [--no-start] [command...]` | 通过 ADB 连接主机与 Waydroid/Android VM，不需要物理 USB；在 Android 信任提示中点击允许；运行可选的一次性命令；`-r`/`-root` 请求 Android-root shell；`--adb` 默认且需要 `android-tools`；`--shell` 强制 `sudo waydroid shell`；`--no-start` 不自动启动 | ✅ |
 | `ware runtime network {status,plan,enable,disable}` | 通过 macvlan→ipvlan 实现共享 LAN、静态 IP、ping 验证 | ✅（需要 `--allow-sudo`） |
 | `ware update [--source PATH] [--yes] [--no-backup]` | 从源码检出覆盖已安装文件 | ✅ |
 | `ware backup` / `ware restore` | 高级功能 | ❌ Phase 7（`WW021`） |

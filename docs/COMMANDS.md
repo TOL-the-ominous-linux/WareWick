@@ -30,7 +30,7 @@
 | `ware keymap <app> [--list] [--apply-preset SLUG] [--export F] [--import F]` | Key Mapping editor/profiles | ✅ |
 | `ware keymap <app> --inject <button-id> --allow-sudo --focused` | Opt-in single-action injection | ✅ |
 | `ware keymap <app> --listen --allow-sudo --focused [--timeout N]` | Opt-in evdev capture (requires `scripts/setup_input.sh` once) | ✅ |
-| `ware connect [-r\|-root] [--adb\|--shell] [--no-start] [command...]` | Connect to Android VM; ADB if available, else `sudo waydroid shell`; run optional one-shot command | ✅ |
+| `ware connect [-r\|-root] [--adb\|--shell] [--no-start] [command...]` | Connect host PC to Waydroid/Android VM via ADB (no physical USB); tap Allow on Android trust prompt; run optional one-shot command; `--shell` uses scoped `sudo waydroid shell` | ✅ |
 | `ware runtime network {status,plan,enable,disable}` | Shared LAN via macvlan→ipvlan, static IP, ping-verified | ✅ (cần `--allow-sudo`) |
 | `ware update [--source PATH] [--yes] [--no-backup]` | Overwrite installed files from source checkout | ✅ |
 | `ware backup` / `ware restore` | Advanced features | ❌ Phase 7 (`WW021`) |

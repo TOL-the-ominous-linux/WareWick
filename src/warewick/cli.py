@@ -160,14 +160,14 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("app", nargs="+", help="Application name")
 
     connect_parser = commands.add_parser(
-        "connect", help="Connect to the Android VM and open a shell (ADB if available, else waydroid shell)"
+        "connect", help="Connect host PC to Waydroid/Android VM via ADB (no physical USB needed)"
     )
     connect_parser.add_argument(
         "-r", "-root", "--root", "--android-root", dest="android_root", action="store_true",
         help="Open an Android-root shell (explicit opt-in)",
     )
-    connect_parser.add_argument("--adb", action="store_true", help="Require ADB (install android-tools) instead of fallback")
-    connect_parser.add_argument("--shell", action="store_true", help="Use sudo waydroid shell instead of ADB")
+    connect_parser.add_argument("--adb", action="store_true", help="Use ADB (default; requires android-tools)")
+    connect_parser.add_argument("--shell", action="store_true", help="Use scoped sudo waydroid shell instead of ADB")
     connect_parser.add_argument("--no-start", action="store_true", help="Do not auto-start the Runtime")
     connect_parser.add_argument("command", nargs="*", help="Optional command to run once inside Android")
 
@@ -775,35 +775,41 @@ def _cmd_connect(ctx: Context, args: argparse.Namespace) -> int:
     command = list(args.command or [])
     waydroid = shutil.which("waydroid") or "waydroid"
     adb = shutil.which("adb")
-    use_adb = bool(adb) and not args.shell
-    if args.adb and not adb:
-        raise WarewickError(
-            "missing_dependency",
-            detail="ADB is required for `ware connect --adb`. Install `android-tools`.",
-        )
 
-    if use_adb:
-        connect_result = subprocess.run([waydroid, "adb", "connect"], check=False)
-        if connect_result.returncode != 0:
-            _info("ADB connect failed; falling back to `sudo waydroid shell`.")
-            use_adb = False
-        elif args.android_root:
-            root_result = subprocess.run(["adb", "root"], check=False)
-            if root_result.returncode != 0:
-                _info("`adb root` was rejected; continuing with normal ADB shell.")
-
-    if use_adb and adb:
-        argv = ["adb", "shell"]
+    if args.shell:
+        _info("Connected via `sudo waydroid shell` (Android-root). No password is stored by WareWick.")
+        argv = ["sudo", waydroid, "shell"]
         if command:
             argv.extend(["--", *command])
-        _info("Connected via ADB. Run commands in Android; exit with `exit`.")
         completed = subprocess.run(argv, check=False)
         return int(completed.returncode)
 
-    _info("Connected via `sudo waydroid shell` (Android-root). No password is stored by WareWick.")
-    argv = ["sudo", waydroid, "shell"]
+    if not adb:
+        raise WarewickError(
+            "missing_dependency",
+            detail="`ware connect` needs `adb` on PATH. Install `android-tools` "
+            "(Arch: pacman -S android-tools; Ubuntu/Debian: apt install android-tools-adb). "
+            "Use `ware connect --shell` for a scoped `sudo waydroid shell`.",
+        )
+
+    _info("Connecting host PC to Waydroid/Android VM via ADB (no physical USB needed).")
+    connect_result = subprocess.run([waydroid, "adb", "connect"], check=False)
+    if connect_result.returncode != 0:
+        raise WarewickError("command_failed", detail="`waydroid adb connect` failed.")
+
+    _info(
+        "If Android shows an 'Allow USB debugging' / trust-device prompt, tap Allow. "
+        "This connects host PC to Waydroid, not a physical USB cable."
+    )
+    if args.android_root:
+        root_result = subprocess.run(["adb", "root"], check=False)
+        if root_result.returncode != 0:
+            _info("`adb root` was rejected; continuing with normal ADB shell.")
+
+    argv = ["adb", "shell"]
     if command:
         argv.extend(["--", *command])
+    _info("Connected via ADB. Run commands in Android; exit with `exit`.")
     completed = subprocess.run(argv, check=False)
     return int(completed.returncode)
 

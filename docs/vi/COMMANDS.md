@@ -30,7 +30,7 @@
 | `ware keymap <app> [--list] [--apply-preset SLUG] [--export F] [--import F]` | Editor/profile Key Mapping | ✅ |
 | `ware keymap <app> --inject <button-id> --allow-sudo --focused` | Truyền đầu vào trực tiếp theo lựa chọn (chỉ tap/keyevent đơn giản; yêu cầu xác nhận focus và `--allow-sudo`) | ✅ |
 | `ware keymap <app> --listen --allow-sudo --focused [--timeout N]` | Ghi evdev theo lựa chọn qua `scripts/setup_input.sh` (không chiếm thiết bị toàn cục) | ✅ |
-| `ware connect [-r\|-root] [--adb\|--shell] [--no-start] [command...]` | Kết nối vào Android VM; dùng ADB nếu có sẵn, nếu không thì dùng `sudo waydroid shell`; chạy lệnh một lần (one-shot) tùy chọn; `-r`/`-root` yêu cầu Android-root shell; `--adb` yêu cầu `android-tools`; `--shell` ép dùng `waydroid shell`; `--no-start` không tự khởi động | ✅ |
+| `ware connect [-r\|-root] [--adb\|--shell] [--no-start] [command...]` | Kết nối máy host ↔ Waydroid/Android VM qua ADB, không cần cáp USB vật lý; bấm Allow khi Android hỏi tin tưởng; chạy lệnh một lần tùy chọn; `-r`/`-root` yêu cầu Android-root shell; `--adb` mặc định/cần `android-tools`; `--shell` ép `sudo waydroid shell`; `--no-start` không tự khởi động | ✅ |
 | `ware runtime network {status,plan,enable,disable}` | Chia sẻ LAN qua macvlan→ipvlan, IP tĩnh, xác minh bằng ping | ✅ (cần `--allow-sudo`) |
 | `ware update [--source PATH] [--yes] [--no-backup]` | Ghi đè các file đã cài từ source checkout | ✅ |
 | `ware backup` / `ware restore` | Tính năng nâng cao | ❌ Phase 7 (`WW021`) |
