@@ -338,7 +338,7 @@ def _print_runtime_status(ctx: Context) -> int:
 def _open_android_root_shell(ctx: Context) -> int:
     waydroid = shutil.which("waydroid") or "waydroid"
     _info("Opening Android-root shell via scoped sudo. No password is stored by WareWick.")
-    completed = subprocess.run(["sudo", waydroid, "shell"], check=False)
+    completed = subprocess.run(["sudo", "-A", waydroid, "shell"], check=False)
     return int(completed.returncode)
 
 
@@ -777,8 +777,8 @@ def _cmd_connect(ctx: Context, args: argparse.Namespace) -> int:
     adb = shutil.which("adb")
 
     if args.shell:
-        _info("Connected via `sudo waydroid shell` (Android-root). No password is stored by WareWick.")
-        argv = ["sudo", waydroid, "shell"]
+        _info("Connected via `sudo -A waydroid shell` (Android-root). No password is stored by WareWick.")
+        argv = ["sudo", "-A", waydroid, "shell"]
         if command:
             argv.extend(["--", *command])
         completed = subprocess.run(argv, check=False)
@@ -789,7 +789,7 @@ def _cmd_connect(ctx: Context, args: argparse.Namespace) -> int:
             "missing_dependency",
             detail="`ware connect` needs `adb` on PATH. Install `android-tools` "
             "(Arch: pacman -S android-tools; Ubuntu/Debian: apt install android-tools-adb). "
-            "Use `ware connect --shell` for a scoped `sudo waydroid shell`.",
+            "Use `ware connect --shell` for a scoped `sudo -A waydroid shell`.",
         )
 
     _info("Connecting host PC to Waydroid/Android VM via ADB (no physical USB needed).")
@@ -806,10 +806,16 @@ def _cmd_connect(ctx: Context, args: argparse.Namespace) -> int:
     if adb_state != "device":
         _info(f"ADB state is '{adb_state or 'unknown'}'. Tap Allow on Android, then re-run this command.")
         return 1
+
     if args.android_root:
-        root_result = subprocess.run(["adb", "root"], check=False)
-        if root_result.returncode != 0:
-            _info("`adb root` was rejected; continuing with normal ADB shell.")
+        # `adb root` is not available in Waydroid. Android-root shells are
+        # provided by `waydroid shell`, which itself needs scoped host sudo.
+        _info("ADB connected; opening Android-root shell via `sudo -A waydroid shell`.")
+        argv = ["sudo", "-A", waydroid, "shell"]
+        if command:
+            argv.extend(["--", *command])
+        completed = subprocess.run(argv, check=False)
+        return int(completed.returncode)
 
     argv = ["adb", "shell"]
     if command:
