@@ -75,6 +75,29 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         open_shell.assert_called_once_with(ctx)
 
+    def test_connect_falls_back_to_waydroid_shell(self) -> None:
+        import argparse
+
+        from warewick.runtime.base import RuntimeState, RuntimeStatus
+
+        args = argparse.Namespace(
+            android_root=True,
+            adb=False,
+            shell=False,
+            no_start=False,
+            command=["id"],
+        )
+        ctx = MagicMock()
+        ctx.runtime.status.return_value = RuntimeStatus(RuntimeState.RUNNING, "waydroid")
+        with patch.object(cli.shutil, "which", side_effect=lambda name: "/usr/bin/waydroid" if name == "waydroid" else None), patch.object(
+            cli.subprocess, "run", return_value=MagicMock(returncode=0)
+        ) as run:
+            code = cli._cmd_connect(ctx, args)
+        self.assertEqual(code, 0)
+        argv = run.call_args.args[0]
+        self.assertEqual(argv[:3], ["sudo", "/usr/bin/waydroid", "shell"])
+        self.assertEqual(argv[-2:], ["--", "id"])
+
     def test_uninstall_alias_resolves(self) -> None:
         code, _, err = self.run_cli("unistall", "does-not-exist")
         self.assertEqual(code, 3)

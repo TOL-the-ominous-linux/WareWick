@@ -159,6 +159,18 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser = commands.add_parser("run", help="Launch a registered application")
     run_parser.add_argument("app", nargs="+", help="Application name")
 
+    connect_parser = commands.add_parser(
+        "connect", help="Connect to the Android VM and open a shell (ADB if available, else waydroid shell)"
+    )
+    connect_parser.add_argument(
+        "-r", "-root", "--root", "--android-root", dest="android_root", action="store_true",
+        help="Open an Android-root shell (explicit opt-in)",
+    )
+    connect_parser.add_argument("--adb", action="store_true", help="Require ADB (install android-tools) instead of fallback")
+    connect_parser.add_argument("--shell", action="store_true", help="Use sudo waydroid shell instead of ADB")
+    connect_parser.add_argument("--no-start", action="store_true", help="Do not auto-start the Runtime")
+    connect_parser.add_argument("command", nargs="*", help="Optional command to run once inside Android")
+
     uninstall_parser = commands.add_parser(
         "uninstall", aliases=["unistall"], help="Uninstall an application and clean its managed files"
     )
@@ -752,6 +764,50 @@ def _cmd_run(ctx: Context, args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_connect(ctx: Context, args: argparse.Namespace) -> int:
+    status = ctx.runtime.status()
+    if not status.ready:
+        if args.no_start:
+            raise WarewickError("session_inactive", detail=f"Runtime is {status.state.value}; start it first.")
+        _info("Runtime is not running; starting it before connecting...")
+        status = ctx.runtime.start()
+
+    command = list(args.command or [])
+    waydroid = shutil.which("waydroid") or "waydroid"
+    adb = shutil.which("adb")
+    use_adb = bool(adb) and not args.shell
+    if args.adb and not adb:
+        raise WarewickError(
+            "missing_dependency",
+            detail="ADB is required for `ware connect --adb`. Install `android-tools`.",
+        )
+
+    if use_adb:
+        connect_result = subprocess.run([waydroid, "adb", "connect"], check=False)
+        if connect_result.returncode != 0:
+            _info("ADB connect failed; falling back to `sudo waydroid shell`.")
+            use_adb = False
+        elif args.android_root:
+            root_result = subprocess.run(["adb", "root"], check=False)
+            if root_result.returncode != 0:
+                _info("`adb root` was rejected; continuing with normal ADB shell.")
+
+    if use_adb and adb:
+        argv = ["adb", "shell"]
+        if command:
+            argv.extend(["--", *command])
+        _info("Connected via ADB. Run commands in Android; exit with `exit`.")
+        completed = subprocess.run(argv, check=False)
+        return int(completed.returncode)
+
+    _info("Connected via `sudo waydroid shell` (Android-root). No password is stored by WareWick.")
+    argv = ["sudo", waydroid, "shell"]
+    if command:
+        argv.extend(["--", *command])
+    completed = subprocess.run(argv, check=False)
+    return int(completed.returncode)
+
+
 def _cmd_uninstall(ctx: Context, args: argparse.Namespace) -> int:
     if args.waydroid and not args.remove_all:
         raise WarewickError("invalid_input", detail="--waydroid must be used together with --all/-all.")
@@ -860,6 +916,8 @@ def execute(args: argparse.Namespace, ctx: Context) -> int:
         return _cmd_install(ctx, args)
     if command == "run":
         return _cmd_run(ctx, args)
+    if command == "connect":
+        return _cmd_connect(ctx, args)
     if command == "uninstall":
         return _cmd_uninstall(ctx, args)
     if command == "runtime":
