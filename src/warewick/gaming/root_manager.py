@@ -22,6 +22,7 @@ from ..utils.process import run_command
 
 __all__ = ["AndroidRootManager", "AndroidRootStatus"]
 
+LXC_CONFIG = Path("/var/lib/waydroid/lxc/waydroid/config")
 SU_C_SOURCE = r"""
 #include <unistd.h>
 #include <sys/types.h>
@@ -52,6 +53,7 @@ class AndroidRootStatus:
     overlay_root: Path
     bin_su: bool
     xbin_su: bool
+    no_new_privs: Optional[bool] = None
     verified_root: Optional[bool] = None
 
     @property
@@ -60,9 +62,16 @@ class AndroidRootStatus:
 
 
 class AndroidRootManager:
-    def __init__(self, runtime: RuntimeManager, *, overlay_root: Optional[Path] = None) -> None:
+    def __init__(
+        self,
+        runtime: RuntimeManager,
+        *,
+        overlay_root: Optional[Path] = None,
+        config_path: Optional[Path] = None,
+    ) -> None:
         self.runtime = runtime
         self.overlay_root = Path(overlay_root) if overlay_root else Path("/var/lib/waydroid/overlay")
+        self.config_path = Path(config_path) if config_path else LXC_CONFIG
         self.backup_dir = Path.home() / ".warewick" / "backups" / "android-root"
         self.log = get_logger("gaming.android_root")
 
@@ -74,16 +83,29 @@ class AndroidRootManager:
 
     def status(self) -> AndroidRootStatus:
         bin_su, xbin_su = self._paths()
+        no_new_privs = None
+        if self.config_path.is_file():
+            try:
+                text = self.config_path.read_text(encoding="utf-8", errors="replace")
+                no_new_privs = any(
+                    line.strip().lower().startswith("lxc.no_new_privs")
+                    and line.strip().endswith("1")
+                    for line in text.splitlines()
+                )
+            except OSError:
+                no_new_privs = None
         return AndroidRootStatus(
             overlay_root=self.overlay_root,
             bin_su=bin_su.is_file(),
             xbin_su=xbin_su.is_file(),
+            no_new_privs=no_new_privs,
         )
 
     def warning(self) -> str:
         return (
             "Enabling Android root adds a setuid `su` to the Waydroid rootfs overlay.\n"
             "  - Every Android app may gain root; app isolation is effectively removed.\n"
+            "  - Waydroid's `lxc.no_new_privs` hardening is removed while root is enabled.\n"
             "  - Only use a disposable/test image. Do not use for online games or banking.\n"
             "  - This does NOT bypass anti-cheat; using it in games may get accounts banned.\n"
             "  - Disable with `ware android-root disable --allow-sudo` to restore."
@@ -111,16 +133,46 @@ class AndroidRootManager:
         finally:
             source.unlink(missing_ok=True)
 
+    def _backup_config(self) -> Path:
+        self.backup_dir.mkdir(parents=True, exist_ok=True)
+        target = self.backup_dir / "lxc-config.bak"
+        if self.config_path.is_file():
+            shutil.copy2(self.config_path, target)
+        return target
+
+    def _write_config(self, content: str) -> None:
+        handle = tempfile.NamedTemporaryFile(
+            mode="w", prefix="warewick-lxc-", suffix=".conf", delete=False, encoding="utf-8"
+        )
+        try:
+            handle.write(content)
+            handle.close()
+            result = run_command(
+                ["sudo", "-A", "cp", handle.name, str(self.config_path)], timeout=30, check=False
+            )
+        finally:
+            Path(handle.name).unlink(missing_ok=True)
+        if not result.ok:
+            raise WarewickError("command_failed", detail=result.combined[-800:])
+
     def _restart_container(self) -> None:
         result = run_command(["sudo", "-A", "waydroid", "container", "restart"], timeout=180, check=False)
         if not result.ok:
             raise WarewickError("command_failed", detail=result.combined[-800:])
 
     def verify(self) -> bool:
-        result = run_command(
-            ["sudo", "-A", "waydroid", "shell", "--", "su", "-c", "id"], timeout=30, check=False
+        # Must run as an unprivileged Android user; `waydroid shell` is already
+        # root and would be a false positive.
+        adb = shutil.which("adb")
+        argv = (
+            [adb, "shell", "su", "-c", "id"]
+            if adb
+            else ["sudo", "-A", "waydroid", "shell", "--", "su", "-c", "id"]
         )
-        return bool(re.search(r"uid=0\(", result.stdout))
+        result = run_command(argv, timeout=30, check=False)
+        output = result.stdout + result.stderr
+        match = re.search(r"uid=(\d+)\(", output)
+        return bool(match and match.group(1) == "0")
 
     def enable(self, *, yes: bool = False, allow_privileged: bool = False) -> dict:
         if not allow_privileged:
@@ -130,6 +182,18 @@ class AndroidRootManager:
         print(f"[WareWick] WARNING: {self.warning()}")
         if not confirm("Enable Android root in Waydroid?", assume_yes=yes):
             return {"status": "cancelled"}
+
+        config_backup = self._backup_config()
+        if self.config_path.is_file():
+            try:
+                lines = self.config_path.read_text(encoding="utf-8", errors="replace").splitlines()
+                filtered = [
+                    line for line in lines
+                    if not line.strip().lower().startswith("lxc.no_new_privs")
+                ]
+                self._write_config("\n".join(filtered) + "\n")
+            except OSError as exc:
+                raise WarewickError("permission_denied", detail=f"Cannot read LXC config: {exc}") from exc
 
         binary = self._compile_su()
         try:
@@ -159,6 +223,7 @@ class AndroidRootManager:
             "status": "enabled" if verified else "installed_unverified",
             "verified_root": verified,
             "paths": [str(path) for path in self._paths()],
+            "config_backup": str(config_backup),
         }
 
     def disable(self, *, yes: bool = False, allow_privileged: bool = False) -> dict:
@@ -175,5 +240,8 @@ class AndroidRootManager:
             result = run_command(["sudo", "-A", "rm", "-f", "--", str(target)], timeout=30, check=False)
             if not result.ok:
                 raise WarewickError("command_failed", detail=result.combined[-800:])
+        backup = self.backup_dir / "lxc-config.bak"
+        if backup.is_file():
+            self._write_config(backup.read_text(encoding="utf-8"))
         self._restart_container()
         return {"status": "disabled", "enabled": self.status().enabled}

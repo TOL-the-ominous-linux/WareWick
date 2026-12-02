@@ -32,7 +32,7 @@
 | `ware keymap <app> --listen --allow-sudo --focused [--timeout N]` | Ghi evdev theo lựa chọn qua `scripts/setup_input.sh` (không chiếm thiết bị toàn cục) | ✅ |
 | `ware connect [-r\|-root] [--adb\|--shell] [--no-start] [command...]` | Kết nối máy host ↔ Waydroid/Android VM qua ADB, không cần cáp USB vật lý; bấm Allow khi Android hỏi tin tưởng; chạy lệnh một lần tùy chọn; `-r`/`-root` yêu cầu Android-root shell; `--adb` mặc định/cần `android-tools`; `--shell` ép `sudo waydroid shell`; `--no-start` không tự khởi động | ✅ |
 | `ware android-root status` | Hiển thị liệu `su` setuid đã được cài trong overlay của Waydroid hay chưa | ✅ |
-| `ware android-root enable --allow-sudo [--yes]` | Bật Android root cho app theo lựa chọn (opt-in) qua `su` setuid trong overlay Waydroid; in cảnh báo mạnh trước khi bật; cài `su` vào overlay và khởi động lại container | ✅ |
+| `ware android-root enable --allow-sudo [--yes]` | Bật Android root cho app theo lựa chọn (opt-in) qua `su` setuid trong overlay Waydroid; in cảnh báo mạnh; gỡ `lxc.no_new_privs`, cài `su`, khởi động lại container | ✅ |
 | `ware android-root disable --allow-sudo [--yes]` | Gỡ `su` (tắt Android root) và khởi động lại container | ✅ |
 | `ware runtime network {status,plan,enable,disable}` | Chia sẻ LAN qua macvlan→ipvlan, IP tĩnh, xác minh bằng ping | ✅ (cần `--allow-sudo`) |
 | `ware update [--source PATH] [--yes] [--no-backup]` | Ghi đè các file đã cài từ source checkout | ✅ |
