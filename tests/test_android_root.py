@@ -22,6 +22,18 @@ class AndroidRootTests(unittest.TestCase):
         self.assertFalse(status.enabled)
         self.assertTrue(self.overlay.exists() or not self.overlay.exists())
 
+    def test_verify_rejects_unprivileged_shell(self) -> None:
+        import warewick.gaming.root_manager as module
+        from warewick.utils.process import CommandResult
+
+        with patch.object(module.shutil, "which", side_effect=lambda name: "/usr/bin/adb" if name == "adb" else None), patch.object(
+            module, "run_command", side_effect=[
+                CommandResult(["waydroid", "adb", "connect"], 0, "", ""),
+                CommandResult(["adb", "shell", "su", "-c", "id"], 0, "uid=2000(shell)", ""),
+            ]
+        ):
+            self.assertFalse(self.manager.verify())
+
     def test_enable_requires_sudo_opt_in(self) -> None:
         with self.assertRaises(WarewickError) as context:
             self.manager.enable(yes=True)

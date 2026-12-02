@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -156,20 +157,41 @@ class AndroidRootManager:
             raise WarewickError("command_failed", detail=result.combined[-800:])
 
     def _restart_container(self) -> None:
-        result = run_command(["sudo", "-A", "waydroid", "container", "restart"], timeout=180, check=False)
-        if not result.ok:
-            raise WarewickError("command_failed", detail=result.combined[-800:])
+        # LXC config changes (no_new_privs) only apply after a full service
+        # restart, not `waydroid container restart`.
+        waydroid = shutil.which("waydroid") or "waydroid"
+        stop = run_command(["sudo", "-A", waydroid, "session", "stop"], timeout=60, check=False)
+        if not stop.ok and "not running" not in stop.combined.lower():
+            raise WarewickError("command_failed", detail=stop.combined[-800:])
+        service = run_command(
+            ["sudo", "-A", "systemctl", "restart", "waydroid-container"],
+            timeout=120,
+            check=False,
+        )
+        if not service.ok:
+            raise WarewickError("command_failed", detail=service.combined[-800:])
+        subprocess.Popen(
+            [waydroid, "session", "start"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        for _ in range(24):
+            if self.runtime.status().ready:
+                return
+            time.sleep(0.5)
+        raise WarewickError("runtime_start_failed", detail="Runtime did not become ready after restart.")
 
     def verify(self) -> bool:
         # Must run as an unprivileged Android user; `waydroid shell` is already
         # root and would be a false positive.
         adb = shutil.which("adb")
-        argv = (
-            [adb, "shell", "su", "-c", "id"]
-            if adb
-            else ["sudo", "-A", "waydroid", "shell", "--", "su", "-c", "id"]
-        )
-        result = run_command(argv, timeout=30, check=False)
+        waydroid = shutil.which("waydroid") or "waydroid"
+        if not adb:
+            raise WarewickError("missing_dependency", detail="`adb` is required to verify Android root.")
+        run_command([waydroid, "adb", "connect"], timeout=30, check=False)
+        result = run_command([adb, "shell", "su", "-c", "id"], timeout=30, check=False)
         output = result.stdout + result.stderr
         match = re.search(r"uid=(\d+)\(", output)
         return bool(match and match.group(1) == "0")
