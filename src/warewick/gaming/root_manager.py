@@ -25,13 +25,19 @@ __all__ = ["AndroidRootManager", "AndroidRootStatus"]
 SU_C_SOURCE = r"""
 #include <unistd.h>
 #include <sys/types.h>
+#include <string.h>
 
 int main(int argc, char **argv) {
     setgid(0);
     setuid(0);
     char *shell = "/system/bin/sh";
-    if (argc > 1) {
-        execv(shell, &argv[1]);
+
+    if (argc >= 3 && strcmp(argv[1], "-c") == 0) {
+        char *args[] = {"sh", "-c", argv[2], 0};
+        execv(shell, args);
+    } else if (argc > 1) {
+        char *args[] = {"sh", argv[1], 0};
+        execv(shell, args);
     } else {
         char *args[] = {"sh", 0};
         execv(shell, args);
@@ -106,13 +112,13 @@ class AndroidRootManager:
             source.unlink(missing_ok=True)
 
     def _restart_container(self) -> None:
-        result = run_command(["sudo", "waydroid", "container", "restart"], timeout=180, check=False)
+        result = run_command(["sudo", "-A", "waydroid", "container", "restart"], timeout=180, check=False)
         if not result.ok:
             raise WarewickError("command_failed", detail=result.combined[-800:])
 
     def verify(self) -> bool:
         result = run_command(
-            ["sudo", "waydroid", "shell", "--", "su", "-c", "id"], timeout=30, check=False
+            ["sudo", "-A", "waydroid", "shell", "--", "su", "-c", "id"], timeout=30, check=False
         )
         return bool(re.search(r"uid=0\(", result.stdout))
 
@@ -136,7 +142,7 @@ class AndroidRootManager:
             for target in (bin_su, xbin_su):
                 result = run_command(
                     [
-                        "sudo", "install", "-D", "-o", "root", "-g", "root",
+                        "sudo", "-A", "install", "-D", "-o", "root", "-g", "root",
                         "-m", "6755", str(binary), str(target),
                     ],
                     timeout=30,
@@ -166,7 +172,7 @@ class AndroidRootManager:
         if not confirm("Remove Android root (`su`) from Waydroid?", assume_yes=yes):
             return {"status": "cancelled"}
         for target in self._paths():
-            result = run_command(["sudo", "rm", "-f", "--", str(target)], timeout=30, check=False)
+            result = run_command(["sudo", "-A", "rm", "-f", "--", str(target)], timeout=30, check=False)
             if not result.ok:
                 raise WarewickError("command_failed", detail=result.combined[-800:])
         self._restart_container()
