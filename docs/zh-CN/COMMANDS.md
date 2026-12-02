@@ -31,6 +31,9 @@
 | `ware keymap <app> --inject <button-id> --allow-sudo --focused` | 选择性实时注入（仅限简单 tap/keyevent；需要焦点断言和 `--allow-sudo`） | ✅ |
 | `ware keymap <app> --listen --allow-sudo --focused [--timeout N]` | 通过 `scripts/setup_input.sh` 进行选择性 evdev 捕获（不全局抓取设备） | ✅ |
 | `ware connect [-r\|-root] [--adb\|--shell] [--no-start] [command...]` | 通过 ADB 连接主机与 Waydroid/Android VM，不需要物理 USB；在 Android 信任提示中点击允许；运行可选的一次性命令；`-r`/`-root` 请求 Android-root shell；`--adb` 默认且需要 `android-tools`；`--shell` 强制 `sudo waydroid shell`；`--no-start` 不自动启动 | ✅ |
+| `ware android-root status` | 显示 Waydroid overlay 中是否安装了 setuid `su` | ✅ |
+| `ware android-root enable --allow-sudo [--yes]` | 选择性启用（opt-in）Android root 供应用使用：通过 Waydroid overlay 中的 setuid `su`；启用前打印强烈警告；将 `su` 安装到 overlay 并重启容器 | ✅ |
+| `ware android-root disable --allow-sudo [--yes]` | 移除 `su`（关闭 Android root）并重启容器 | ✅ |
 | `ware runtime network {status,plan,enable,disable}` | 通过 macvlan→ipvlan 实现共享 LAN、静态 IP、ping 验证 | ✅（需要 `--allow-sudo`） |
 | `ware update [--source PATH] [--yes] [--no-backup]` | 从源码检出覆盖已安装文件 | ✅ |
 | `ware backup` / `ware restore` | 高级功能 | ❌ Phase 7（`WW021`） |

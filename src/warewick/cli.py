@@ -26,6 +26,7 @@ from .core.removal import FullRemovalManager
 from .core.update_manager import UpdateManager, installed_root
 from .gaming.gamepad import GamepadManager
 from .gaming.performance import PerformanceManager
+from .gaming.root_manager import AndroidRootManager
 from .keymapping.evdev_backend import EvdevInputBackend
 from .keymapping.input_manager import InputManager
 from .keymapping.injection import WaydroidShellInputBackend
@@ -158,6 +159,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     run_parser = commands.add_parser("run", help="Launch a registered application")
     run_parser.add_argument("app", nargs="+", help="Application name")
+
+    root_parser = commands.add_parser("android-root", help="Manage opt-in Android root in Waydroid")
+    root_actions = root_parser.add_subparsers(dest="android_root_action", required=True)
+    root_actions.add_parser("status", help="Show Android root status")
+    root_enable = root_actions.add_parser("enable", help="Install su into Waydroid overlay")
+    root_enable.add_argument("--allow-sudo", action="store_true", help="Allow scoped privileged commands")
+    root_enable.add_argument("--yes", action="store_true", help="Confirm without prompt")
+    root_disable = root_actions.add_parser("disable", help="Remove su from Waydroid overlay")
+    root_disable.add_argument("--allow-sudo", action="store_true", help="Allow scoped privileged commands")
+    root_disable.add_argument("--yes", action="store_true", help="Confirm without prompt")
 
     connect_parser = commands.add_parser(
         "connect", help="Connect host PC to Waydroid/Android VM via ADB (no physical USB needed)"
@@ -764,6 +775,29 @@ def _cmd_run(ctx: Context, args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_android_root(ctx: Context, args: argparse.Namespace) -> int:
+    manager = AndroidRootManager(ctx.runtime)
+    action = args.android_root_action
+    if action == "status":
+        status = manager.status()
+        _info(f"Overlay: {status.overlay_root}")
+        _info(f"system/bin/su: {'yes' if status.bin_su else 'no'}")
+        _info(f"system/xbin/su: {'yes' if status.xbin_su else 'no'}")
+        _info(f"Enabled: {'yes' if status.enabled else 'no'}")
+        return 0
+    if action == "enable":
+        result = manager.enable(yes=args.yes, allow_privileged=args.allow_sudo)
+    else:
+        result = manager.disable(yes=args.yes, allow_privileged=args.allow_sudo)
+    if result.get("status") == "cancelled":
+        _info("Android root change cancelled.")
+        return 0
+    _info(f"Android root: {result['status']}")
+    if result.get("verified_root") is False:
+        _info("`su` was installed but root verification failed; check Waydroid logs.")
+    return 0
+
+
 def _cmd_connect(ctx: Context, args: argparse.Namespace) -> int:
     status = ctx.runtime.status()
     if not status.ready:
@@ -933,6 +967,8 @@ def execute(args: argparse.Namespace, ctx: Context) -> int:
         return _cmd_install(ctx, args)
     if command == "run":
         return _cmd_run(ctx, args)
+    if command == "android-root":
+        return _cmd_android_root(ctx, args)
     if command == "connect":
         return _cmd_connect(ctx, args)
     if command == "uninstall":

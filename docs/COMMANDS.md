@@ -31,6 +31,9 @@
 | `ware keymap <app> --inject <button-id> --allow-sudo --focused` | Opt-in single-action injection | ✅ |
 | `ware keymap <app> --listen --allow-sudo --focused [--timeout N]` | Opt-in evdev capture (requires `scripts/setup_input.sh` once) | ✅ |
 | `ware connect [-r\|-root] [--adb\|--shell] [--no-start] [command...]` | Connect host PC to Waydroid/Android VM via ADB (no physical USB); tap Allow on Android trust prompt; run optional one-shot command; `--shell` uses scoped `sudo waydroid shell` | ✅ |
+| `ware android-root status` | Show whether setuid `su` is installed in Waydroid overlay | ✅ |
+| `ware android-root enable --allow-sudo [--yes]` | Opt-in Android root for apps; prints strong warning; installs `su` into overlay and restarts container | ✅ |
+| `ware android-root disable --allow-sudo [--yes]` | Remove `su` and restart container | ✅ |
 | `ware runtime network {status,plan,enable,disable}` | Shared LAN via macvlan→ipvlan, static IP, ping-verified | ✅ (cần `--allow-sudo`) |
 | `ware update [--source PATH] [--yes] [--no-backup]` | Overwrite installed files from source checkout | ✅ |
 | `ware backup` / `ware restore` | Advanced features | ❌ Phase 7 (`WW021`) |
