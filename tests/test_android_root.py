@@ -29,6 +29,7 @@ class AndroidRootTests(unittest.TestCase):
         with patch.object(module.shutil, "which", side_effect=lambda name: "/usr/bin/adb" if name == "adb" else None), patch.object(
             module, "run_command", side_effect=[
                 CommandResult(["waydroid", "adb", "connect"], 0, "", ""),
+                CommandResult(["adb", "get-state"], 0, "device", ""),
                 CommandResult(["adb", "shell", "su", "-c", "id"], 0, "uid=2000(shell)", ""),
             ]
         ):

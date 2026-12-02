@@ -190,11 +190,17 @@ class AndroidRootManager:
         waydroid = shutil.which("waydroid") or "waydroid"
         if not adb:
             raise WarewickError("missing_dependency", detail="`adb` is required to verify Android root.")
-        run_command([waydroid, "adb", "connect"], timeout=30, check=False)
-        result = run_command([adb, "shell", "su", "-c", "id"], timeout=30, check=False)
-        output = result.stdout + result.stderr
-        match = re.search(r"uid=(\d+)\(", output)
-        return bool(match and match.group(1) == "0")
+        for _ in range(6):
+            run_command([waydroid, "adb", "connect"], timeout=30, check=False)
+            state = run_command([adb, "get-state"], timeout=15, check=False)
+            if (state.stdout + state.stderr).strip().lower() != "device":
+                time.sleep(0.5)
+                continue
+            result = run_command([adb, "shell", "su", "-c", "id"], timeout=30, check=False)
+            output = result.stdout + result.stderr
+            match = re.search(r"uid=(\d+)\(", output)
+            return bool(match and match.group(1) == "0")
+        return False
 
     def enable(self, *, yes: bool = False, allow_privileged: bool = False) -> dict:
         if not allow_privileged:
